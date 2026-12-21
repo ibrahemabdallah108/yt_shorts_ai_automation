@@ -15,11 +15,18 @@ class Config:
             if cid.strip()
         ]
     )
+    niche_topic: str = field(
+        default_factory=lambda: os.getenv(
+            "NICHE_TOPIC",
+            "قصص درامية وتشويق بالعامية المصرية",
+        )
+    )
     data_dir: str = "data"
     output_dir: str = "output"
     shorts_width: int = 1080
     shorts_height: int = 1920
     gemini_model: str = "gemini-2.5-flash"
+    tts_voice: str = "ar-EG-SalmaNeural"
 
 
 cfg = Config()

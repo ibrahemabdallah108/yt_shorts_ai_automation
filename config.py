@@ -28,7 +28,7 @@ class Config:
     output_dir: str = "output"
     shorts_width: int = 1080
     shorts_height: int = 1920
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
     tts_voice: str = "ar-EG-SalmaNeural"
 
 

@@ -21,6 +21,9 @@ class Config:
             "قصص درامية وتشويق بالعامية المصرية",
         )
     )
+    target_duration_sec: int = field(
+        default_factory=lambda: int(os.getenv("TARGET_DURATION_SEC", "40"))
+    )
     data_dir: str = "data"
     output_dir: str = "output"
     shorts_width: int = 1080

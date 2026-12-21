@@ -29,6 +29,7 @@ class Config:
     shorts_width: int = 1080
     shorts_height: int = 1920
     gemini_model: str = "gemini-3.5-flash-lite"
+    voice_ar_eg: str = "ar-EG-SalmaNeural"
     tts_voice: str = "ar-EG-SalmaNeural"
 
 

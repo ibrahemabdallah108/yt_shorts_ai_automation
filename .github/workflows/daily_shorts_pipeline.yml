@@ -39,11 +39,10 @@ jobs:
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           COMPETITOR_CHANNEL_IDS: ${{ secrets.COMPETITOR_CHANNEL_IDS }}
         run: |
-          python src/01_competitor_scout.py
           python src/02_channel_analyzer.py
-          python src/03_script.py
-          python src/04_voiceover.py
-          python src/05_render.py
+          python src/03_script_gen.py
+          python src/04_tts_and_srt.py
+          python src/05_visuals_and_render.py
           python src/06_upload_youtube.py
 
       - name: Commit generated outputs

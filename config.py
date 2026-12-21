@@ -15,9 +15,11 @@ class Config:
             if cid.strip()
         ]
     )
+    data_dir: str = "data"
     output_dir: str = "output"
     shorts_width: int = 1080
     shorts_height: int = 1920
+    gemini_model: str = "gemini-2.5-flash"
 
 
 cfg = Config()

@@ -1,0 +1,125 @@
+google-genai>=1.0.0
+google-api-python-client>=2.150.0
+google-auth-oauthlib>=1.2.1
+google-auth-httplib2>=0.2.0
+gspread>=6.1.2
+requests>=2.32.3
+Pillow>=10.4.0
+edge-tts>=6.1.12
+python-dotenv>=1.0.1
+```[span_3](start_span)[span_3](end_span)
+
+#### 2. ملف `src/config.py`
+```python
+import os
+from dataclasses import dataclass
+from dotenv import load_dotenv
+
+load_dotenv()
+
+@dataclass
+class Config:
+    gemini_api_key: str = os.getenv("GEMINI_API_KEY", "")
+    gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    youtube_client_id: str = os.getenv("YOUTUBE_CLIENT_ID", "")
+    youtube_client_secret: str = os.getenv("YOUTUBE_CLIENT_SECRET", "")
+    youtube_refresh_token: str = os.getenv("YOUTUBE_REFRESH_TOKEN", "")
+    youtube_privacy_status: str = os.getenv("YOUTUBE_PRIVACY_STATUS", "public")
+    competitor_channel_ids: str = os.getenv("COMPETITOR_CHANNEL_IDS", "")
+    google_sheet_id: str = os.getenv("GOOGLE_SHEET_ID", "")
+    niche_topic: str = os.getenv("NICHE_TOPIC", "قصص درامية قصيرة واختبارات ومفاجآت بالعامية المصرية")
+    target_duration_sec: int = int(os.getenv("TARGET_DURATION_SEC", "55"))
+    voice_ar_eg: str = os.getenv("VOICE_AR_EG", "ar-EG-SalmaNeural")
+    output_dir: str = "output"
+    data_dir: str = "data"
+
+cfg = Config()
+```[span_4](start_span)[span_4](end_span)
+
+#### 3. ملف `src/01_competitor_scout.py`
+```python
+import json
+import os
+from datetime import datetime, timezone, timedelta
+from googleapiclient.discovery import build
+from google.oauth2.credentials import Credentials
+from config import cfg
+
+def get_youtube_client():
+    creds = Credentials(
+        token=None,
+        refresh_token=cfg.youtube_refresh_token,
+        token_uri="https://oauth2.googleapis.com/token",
+        client_id=cfg.youtube_client_id,
+        client_secret=cfg.youtube_client_secret,
+    )
+    return build("youtube", "v3", credentials=creds)
+
+def fetch_competitor_top_videos(max_per_channel=5):
+    os.makedirs(cfg.data_dir, exist_ok=True)
+    channel_ids = [c.strip() for c in cfg.competitor_channel_ids.split(",") if c.strip()]
+    if not channel_ids or not cfg.youtube_refresh_token:
+        print("[Scout] No competitor channels or YouTube token configured. Using empty feed.")
+        out = {"updated_at": datetime.now(timezone.utc).isoformat(), "videos": []}
+        with open(os.path.join(cfg.data_dir, "competitors_feed.json"), "w", encoding="utf-8") as f:
+            json.dump(out, f, ensure_ascii=False, indent=2)
+        return out
+
+    yt = get_youtube_client()
+    published_after = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat()
+    all_videos = []
+
+    for cid in channel_ids:
+        try:
+            search_res = yt.search().list(
+                part="id,snippet",
+                channelId=cid,
+                type="video",
+                order="viewCount",
+                publishedAfter=published_after,
+                maxResults=max_per_channel,
+            ).execute()
+            vids = [item["id"]["videoId"] for item in search_res.get("items", [])]
+            if not vids:
+                continue
+            stats_res = yt.videos().list(
+                part="snippet,statistics,contentDetails",
+                id=",".join(vids),
+            ).execute()
+            for v in stats_res.get("items", []):
+                stats = v.get("statistics", {})
+                all_videos.append({
+                    "video_id": v["id"],
+                    "channel_id": cid,
+                    "title": v["snippet"].get("title", ""),
+                    "description": v["snippet"].get("description", "")[:300],
+                    "published_at": v["snippet"].get("publishedAt", ""),
+                    "views": int(stats.get("viewCount", 0)),
+                    "likes": int(stats.get("likeCount", 0)),
+                    "comments": int(stats.get("commentCount", 0)),
+                })
+        except Exception as e:
+            print(f"[Scout] Error fetching channel {cid}: {e}")
+
+    all_videos.sort(key=lambda x: x["views"], reverse=True)
+    out = {
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "videos": all_videos[:15],
+    }
+    with open(os.path.join(cfg.data_dir, "competitors_feed.json"), "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, indent=2)
+    print(f"[Scout] Saved {len(out['videos'])} competitor videos.")
+    return out
+
+if __name__ == "__main__":
+    fetch_competitor_top_videos()
+```[span_5](start_span)[span_5](end_span)
+
+---
+
+### نصيحة سريعة أثناء العمل من الهاتف
+
+* عند إنشاء ملف في مجلد فرعي على GitHub من الهاتف، اكتب المسار كاملًا في خانة اسم الملف مثل `src/01_competitor_scout.py` وسيُنشئ GitHub مجلد `src` تلقائيًا.
+* بمجرد ما تضيف ملفات الخطوة الأولى، قولّي عشان أبعتلك أكواد الخطوة اللي بعدها بنفس سهولة النسخ واللصق.
+
+http://googleusercontent.com/lmdx_content/neKqaLeIEHXRRhzxXxwRnNbaGZAeSGZeustMlFJxpiryElqjalRTkuetKIQeOhLBLlpActRFTcCLJnjSdeeSjAthkxllMYPBnLpupYmavLrdOzeVQAhwNTkJdvDsHUhJadoAfDlpULtfBfwkLdpiOKmqgdtjSYsZxIDQwLfKpVvWYvwoCsXyADqGVsYivHZtExMFTBhFvrKphOouSkpKbNLDnWbQmVfGofKNfIcvlMofLjwwyerbXygYGpfTgbPiPErnTgprSvqHKLTVfDErFqLhqtFkuNupjBLcqZMHYbboFdSMUMlxVRoPfzfDZxJKWkYFaxJUDjtgJbcGNpkQXTvVpjdIahAGxvKGcjKCVRnRRVBqPHaQgHgzaHQUkZwVbJZYcReQZrLClOMOUEDATPGEdKVyoiJfXDsfnQWZTctHKUmoHceYSqkUCGSWDbLIUbcr2673465

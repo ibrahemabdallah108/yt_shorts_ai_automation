@@ -1,0 +1,23 @@
+import os
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Config:
+    gemini_api_key: str = field(default_factory=lambda: os.getenv("GEMINI_API_KEY", ""))
+    youtube_client_id: str = field(default_factory=lambda: os.getenv("YOUTUBE_CLIENT_ID", ""))
+    youtube_client_secret: str = field(default_factory=lambda: os.getenv("YOUTUBE_CLIENT_SECRET", ""))
+    youtube_refresh_token: str = field(default_factory=lambda: os.getenv("YOUTUBE_REFRESH_TOKEN", ""))
+    competitor_channel_ids: list[str] = field(
+        default_factory=lambda: [
+            cid.strip()
+            for cid in os.getenv("COMPETITOR_CHANNEL_IDS", "").split(",")
+            if cid.strip()
+        ]
+    )
+    output_dir: str = "output"
+    shorts_width: int = 1080
+    shorts_height: int = 1920
+
+
+cfg = Config()

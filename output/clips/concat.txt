@@ -1,0 +1,6 @@
+file '/home/runner/work/yt_shorts_ai_automation/yt_shorts_ai_automation/output/clips/scene_01.mp4'
+file '/home/runner/work/yt_shorts_ai_automation/yt_shorts_ai_automation/output/clips/scene_02.mp4'
+file '/home/runner/work/yt_shorts_ai_automation/yt_shorts_ai_automation/output/clips/scene_03.mp4'
+file '/home/runner/work/yt_shorts_ai_automation/yt_shorts_ai_automation/output/clips/scene_04.mp4'
+file '/home/runner/work/yt_shorts_ai_automation/yt_shorts_ai_automation/output/clips/scene_05.mp4'
+file '/home/runner/work/yt_shorts_ai_automation/yt_shorts_ai_automation/output/clips/scene_06.mp4'

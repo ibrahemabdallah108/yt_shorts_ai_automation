@@ -1,0 +1,68 @@
+{
+  "idea_title": "اختبار الشنطة المليانة فلوس",
+  "youtube_title": "مواןة نارية: هتسيب 5 مليون جنيه وتمشي؟ #shorts",
+  "youtube_description": "اختبار مجنون ومفاجأة مش هيصدقها عقل في آخر ثانية! #دراما #قصص #shorts",
+  "tags": [
+    "قصص",
+    "دراما",
+    "مصر",
+    "shorts",
+    "تشويق"
+  ],
+  "scenes": [
+    {
+      "scene_id": 1,
+      "duration_sec": 7,
+      "narration": "معاك شنطة فيها خمسة مليون جنيه.. مستعد تسيبهم لغريب وتمشي؟",
+      "visual_prompt": "3D Pixar-style dramatic cartoon scene, vertical 9:16, shocked man looking at a cash bag, expressive exaggerated face, vibrant lighting, highly detailed",
+      "badge_text": "$5,000,000",
+      "bg_color": "#1a1a2e",
+      "actual_duration_sec": 7.248
+    },
+    {
+      "scene_id": 2,
+      "duration_sec": 7,
+      "narration": "الشاب وافق ودخل في الرهان.. بس الشرط إنه ميفتحش الشنطة أبداً لمدة ساعة!",
+      "visual_prompt": "3D cartoon scene, vertical 9:16, a guy handing over a heavy leather bag to a confused security guard, dramatic shadows, highly detailed",
+      "badge_text": "1 ساعة",
+      "bg_color": "#16213e",
+      "actual_duration_sec": 7.872
+    },
+    {
+      "scene_id": 3,
+      "duration_sec": 7,
+      "narration": "وفجأة.. النص الأول انقلب! الشنطة بدأت تتحرك وتطلع أصوات غريبة، الفضول قاتل!",
+      "visual_prompt": "3D Pixar-style cartoon scene, vertical 9:16, the bag is shaking on a table, frightened guy staring at it with wide eyes, dramatic lighting",
+      "badge_text": "انقلاب!",
+      "bg_color": "#0f3460",
+      "actual_duration_sec": 9.768
+    },
+    {
+      "scene_id": 4,
+      "duration_sec": 6,
+      "narration": "الساعة خلصت والشاب مسك السوستة عشان يفتحها وياخد الملايين لنفسه.",
+      "visual_prompt": "3D cartoon scene, vertical 9:16, close up on sweating hands pulling the zipper of the money bag, intense suspense, vibrant colors",
+      "badge_text": "$5M",
+      "bg_color": "#533483",
+      "actual_duration_sec": 6.792
+    },
+    {
+      "scene_id": 5,
+      "duration_sec": 6,
+      "narration": "فتح الشنطة لقى المفاجأة.. مفيش ولا مليم، الشنطة مليانة ورق جرايد وورقة مكتوب عليها خطأ!",
+      "visual_prompt": "3D Pixar-style cartoon scene, vertical 9:16, shocked guy staring inside an open bag filled with old newspapers, jaw dropped expression",
+      "badge_text": "مفاجأة",
+      "bg_color": "#e94560",
+      "actual_duration_sec": 10.128
+    },
+    {
+      "scene_id": 6,
+      "duration_sec": 7,
+      "narration": "والصدمة الأكبر.. صاحب الفلوس الحقيقي طلع واقف وراه وبيصوره كاميرا خفية وبيلغي الرهان!",
+      "visual_prompt": "3D Pixar-style cartoon scene, vertical 9:16, laughing man holding a hidden camera pointing at the crying guy, dramatic twist ending",
+      "badge_text": "النهاية",
+      "bg_color": "#0f3460",
+      "actual_duration_sec": 9.192
+    }
+  ]
+}

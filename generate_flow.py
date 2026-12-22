@@ -77,7 +77,6 @@ def generate_video(prompt: str):
             ).first
 
             retry_btn = page.locator("button:has-text('إعادة المحاولة'), button:has-text('Retry')").first
-            done_indicator = page.locator("button[aria-label='رد جيد'], button:has-text('thumb_up')").first
             videos_tab = page.locator("button[aria-label='الفيديوهات'], button:has-text('videocam')").first
 
             download_btn = page.locator(
@@ -101,7 +100,11 @@ def generate_video(prompt: str):
                     except Exception:
                         approve_btn.evaluate("el => el.click()")
                     approved = True
-                    page.wait_for_timeout(5000)
+                    # نستنى 10 ثواني بعد الموافقة عشان التوليد يبدأ فعلًا
+                    page.wait_for_timeout(10000)
+                    # نضغط على تبويب الفيديوهات عشان نشوف الفيديو وهو بيتولّد
+                    if videos_tab.is_visible():
+                        videos_tab.click()
                     continue
 
                 # 2. لو ظهر زر التحميل مباشرة
@@ -113,20 +116,18 @@ def generate_video(prompt: str):
                     print(f"Video saved to {OUTPUT_VIDEO}")
                     return
 
-                # 3. لو التوليد خلص (ظهر زر رد جيد)، افتح تبويب الفيديوهات وحاول تجيب رابط الفيديو
-                if done_indicator.is_visible():
-                    print("Generation finished! Checking videos tab...")
-                    if videos_tab.is_visible():
-                        videos_tab.click()
-                        page.wait_for_timeout(4000)
-
-                    # لو ظهر عنصر <video> مباشر، احفظ رابط المصدر بتاعه
+                # 3. لو ظهر عنصر <video> جديد على الصفحة
+                if approved and page.locator("video").count() > 0:
                     video_el = page.locator("video").first
-                    if video_el.is_visible():
-                        src = video_el.get_attribute("src")
-                        if src:
-                            print("Found video element src:", src)
-                    break
+                    src = video_el.get_attribute("src")
+                    if src and src.startswith("http"):
+                        print(f"Video element found! Downloading from src: {src[:80]}...")
+                        resp = page.request.get(src)
+                        if resp.ok:
+                            with open(OUTPUT_VIDEO, "wb") as f:
+                                f.write(resp.body())
+                            print(f"Video saved directly to {OUTPUT_VIDEO}")
+                            return
 
                 # 4. لو ظهر خطأ وإعادة المحاولة
                 if retry_btn.is_visible():
@@ -138,9 +139,9 @@ def generate_video(prompt: str):
                     else:
                         raise RuntimeError("Google Flow kept returning 'حدث خطأ' after 3 retries.")
 
-                page.wait_for_timeout(3000)
+                page.wait_for_timeout(5000)
 
-            raise TimeoutError("Finished generation but could not locate download button automatically.")
+            raise TimeoutError("Timed out waiting for video download button or <video> element.")
 
         except Exception as e:
             dump_buttons(page)

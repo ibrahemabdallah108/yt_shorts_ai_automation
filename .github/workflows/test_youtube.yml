@@ -10,9 +10,9 @@ jobs:
     steps:
       - name: Test OAuth Token & YouTube Channel Access
         env:
-          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
-          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
-          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
         run: |
           python3 - << 'EOF'
           import os, json, urllib.request, urllib.parse
@@ -22,7 +22,7 @@ jobs:
           rtok = os.environ.get("YT_REFRESH_TOKEN", "")
 
           if not (cid and csec and rtok):
-              raise SystemExit("❌ Missing one of YT_CLIENT_ID / YT_CLIENT_SECRET / YT_REFRESH_TOKEN")
+              raise SystemExit("❌ Missing one of YOUTUBE_CLIENT_ID / YOUTUBE_CLIENT_SECRET / YOUTUBE_REFRESH_TOKEN")
 
           # 1. اختبار تجديد الـ Access Token
           data = urllib.parse.urlencode({

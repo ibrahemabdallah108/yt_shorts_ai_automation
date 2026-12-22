@@ -72,12 +72,13 @@ def generate_video(prompt: str):
             gen_btn.click()
             print("Generation started, monitoring status...")
 
-            # الأزرار اللي هنراقبها
-            approve_btn = page.locator(
-                "button:has-text('الموافقة دائمًا في المشروع'), "
-                "button:has-text('موافقة'), "
-                "button:has-text('Always approve'), "
-                "button:has-text('Approve')"
+            # العناصر اللي هنراقبها (استخدام get_by_text لأن خيارات الموافقة ليست <button>)
+            approve_btn = page.get_by_text("الموافقة دائمًا في المشروع").or_(
+                page.get_by_text("موافقة", exact=True)
+            ).or_(
+                page.get_by_text("Always approve")
+            ).or_(
+                page.get_by_text("Approve", exact=True)
             ).first
 
             retry_btn = page.locator("button:has-text('إعادة المحاولة'), button:has-text('Retry')").first
@@ -91,7 +92,7 @@ def generate_video(prompt: str):
 
             retries = 0
             max_retries = 3
-            deadline = time.time() + 240  # 4 دقائق كحد أقصى
+            deadline = time.time() + 480  # 8 دقائق كحد أقصى
 
             while time.time() < deadline:
                 # 1. لو ظهر طلب تأكيد الوحدات (موافقة)

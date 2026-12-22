@@ -27,7 +27,6 @@ def dump_buttons(page):
 def generate_video(prompt: str):
     setup_session()
     with sync_playwright() as p:
-        # تشغيل المتصفح في وضع غير Headless مع xvfb-run لتقليل كشف الأتمتة
         browser = p.chromium.launch(
             headless=False,
             args=[
@@ -53,26 +52,22 @@ def generate_video(prompt: str):
             if "accounts.google.com" in page.url:
                 raise RuntimeError("Session expired! Please update FLOW_STORAGE_STATE secret.")
 
-            # الضغط على مشروع جديد إن وجد
             new_project = page.locator("button:has-text('New project'), button:has-text('مشروع جديد')").first
             if new_project.is_visible(timeout=5000):
                 new_project.click()
                 page.wait_for_timeout(5000)
 
-            # كتابة البرومبت
             prompt_box = page.locator("textarea, [contenteditable='true']").first
             prompt_box.wait_for(state="visible", timeout=20000)
             prompt_box.fill(prompt)
             page.wait_for_timeout(1500)
 
-            # الضغط على زر الإرسال الفعلي (بدء الإنشاء)
             gen_btn = page.locator(
                 "button[aria-label*='بدء الإنشاء'], button[aria-label*='Generate' i], button:has-text('arrow_forward')"
             ).first
             gen_btn.click()
             print("Generation started, monitoring status...")
 
-            # العناصر اللي هنراقبها
             approve_btn = page.get_by_text("الموافقة دائمًا في المشروع").or_(
                 page.get_by_text("موافقة", exact=True)
             ).or_(
@@ -82,6 +77,8 @@ def generate_video(prompt: str):
             ).first
 
             retry_btn = page.locator("button:has-text('إعادة المحاولة'), button:has-text('Retry')").first
+            done_indicator = page.locator("button[aria-label='رد جيد'], button:has-text('thumb_up')").first
+            videos_tab = page.locator("button[aria-label='الفيديوهات'], button:has-text('videocam')").first
 
             download_btn = page.locator(
                 "button:has-text('Download'):not(.header-get-app-button):not(.add-ingredient-button):not([disabled]), "
@@ -90,22 +87,24 @@ def generate_video(prompt: str):
                 "button[aria-label*='تحميل' i]:not(.add-ingredient-button):not([disabled])"
             ).first
 
+            approved = False
             retries = 0
             max_retries = 3
-            deadline = time.time() + 480  # 8 دقائق كحد أقصى
+            deadline = time.time() + 480
 
             while time.time() < deadline:
-                # 1. لو ظهر طلب تأكيد الوحدات (موافقة)
-                if approve_btn.is_visible():
-                    print("Approval dialog detected! Clicking approve...")
+                # 1. الضغط على "موافقة" مرة واحدة فقط
+                if not approved and approve_btn.is_visible():
+                    print("Approval dialog detected! Clicking approve ONCE...")
                     try:
                         approve_btn.click(force=True, timeout=5000)
                     except Exception:
                         approve_btn.evaluate("el => el.click()")
-                    page.wait_for_timeout(4000)
+                    approved = True
+                    page.wait_for_timeout(5000)
                     continue
 
-                # 2. لو ظهر زر التحميل
+                # 2. لو ظهر زر التحميل مباشرة
                 if download_btn.is_visible():
                     print("Download button found! Downloading video...")
                     with page.expect_download() as download_info:
@@ -114,7 +113,22 @@ def generate_video(prompt: str):
                     print(f"Video saved to {OUTPUT_VIDEO}")
                     return
 
-                # 3. لو ظهر خطأ وإعادة المحاولة
+                # 3. لو التوليد خلص (ظهر زر رد جيد)، افتح تبويب الفيديوهات وحاول تجيب رابط الفيديو
+                if done_indicator.is_visible():
+                    print("Generation finished! Checking videos tab...")
+                    if videos_tab.is_visible():
+                        videos_tab.click()
+                        page.wait_for_timeout(4000)
+
+                    # لو ظهر عنصر <video> مباشر، احفظ رابط المصدر بتاعه
+                    video_el = page.locator("video").first
+                    if video_el.is_visible():
+                        src = video_el.get_attribute("src")
+                        if src:
+                            print("Found video element src:", src)
+                    break
+
+                # 4. لو ظهر خطأ وإعادة المحاولة
                 if retry_btn.is_visible():
                     if retries < max_retries:
                         retries += 1
@@ -126,7 +140,7 @@ def generate_video(prompt: str):
 
                 page.wait_for_timeout(3000)
 
-            raise TimeoutError("Timed out waiting for video download button.")
+            raise TimeoutError("Finished generation but could not locate download button automatically.")
 
         except Exception as e:
             dump_buttons(page)

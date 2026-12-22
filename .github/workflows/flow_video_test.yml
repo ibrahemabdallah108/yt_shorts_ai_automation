@@ -1,0 +1,40 @@
+name: Google Flow Video Automation
+
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: "Prompt for Google Flow video generation"
+        required: true
+        default: "Vertical 9:16 3D Pixar style cute coffee cup talking happily in a warm cafe"
+
+jobs:
+  generate-video:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Playwright & Chromium
+        run: |
+          pip install playwright
+          playwright install chromium
+          playwright install-deps chromium
+
+      - name: Generate video with Google Flow
+        env:
+          FLOW_STORAGE_STATE: ${{ secrets.FLOW_STORAGE_STATE }}
+        run: python generate_flow.py "${{ github.event.inputs.prompt }}"
+
+      - name: Upload generated video as Artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flow-generated-video
+          path: output.mp4

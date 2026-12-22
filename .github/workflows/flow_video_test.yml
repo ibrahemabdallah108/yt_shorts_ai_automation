@@ -32,7 +32,8 @@ jobs:
       - name: Generate video with Google Flow
         env:
           FLOW_STORAGE_STATE: ${{ secrets.FLOW_STORAGE_STATE }}
-        run: xvfb-run -a python generate_flow.py "Generate a 9:16 vertical video: ${{ github.event.inputs.prompt }}"
+        run: |
+          xvfb-run -a python generate_flow.py "Generate a 9:16 vertical video: ${{ github.event.inputs.prompt }}"
 
       - name: Upload generated video as Artifact
         if: success()

@@ -13,19 +13,10 @@ def setup_session():
     with open(STORAGE_PATH, "w", encoding="utf-8") as f:
         f.write(state)
 
-def dump_buttons(page):
-    print("\n--- VISIBLE BUTTONS ON PAGE ---")
-    for i, btn in enumerate(page.locator("button:visible").all()):
-        try:
-            text = btn.inner_text().strip().replace("\n", " ")[:40]
-            aria = btn.get_attribute("aria-label") or ""
-            print(f"[{i}] text='{text}' | aria='{aria}'")
-        except Exception:
-            pass
-    print("-------------------------------\n")
-
 def generate_video(prompt: str):
     setup_session()
+    captured_video = {"saved": False}
+
     with sync_playwright() as p:
         browser = p.chromium.launch(
             headless=False,
@@ -43,11 +34,28 @@ def generate_video(prompt: str):
         )
         page = context.new_page()
 
+        # صائد الشبكة: أي استجابة فيديو MP4 يرجعها السيرفر تتحفظ فورًا
+        def handle_response(response):
+            if captured_video["saved"]:
+                return
+            ct = response.headers.get("content-type", "")
+            if "video/mp4" in ct or response.url.endswith(".mp4"):
+                try:
+                    body = response.body()
+                    if len(body) > 50_000:  # نتأكد إنه فيديو حقيقي مش ملف صغير
+                        with open(OUTPUT_VIDEO, "wb") as f:
+                            f.write(body)
+                        captured_video["saved"] = True
+                        print(f"Video intercepted & saved to {OUTPUT_VIDEO} ({len(body)} bytes)")
+                except Exception as e:
+                    print("Intercept warning:", e)
+
+        page.on("response", handle_response)
+
         try:
             print("Opening Google Flow...")
             page.goto("https://flow.google.com", wait_until="domcontentloaded", timeout=60000)
             page.wait_for_timeout(5000)
-            print("Current URL:", page.url)
 
             if "accounts.google.com" in page.url:
                 raise RuntimeError("Session expired! Please update FLOW_STORAGE_STATE secret.")
@@ -76,23 +84,15 @@ def generate_video(prompt: str):
                 page.get_by_text("Approve", exact=True)
             ).first
 
-            retry_btn = page.locator("button:has-text('إعادة المحاولة'), button:has-text('Retry')").first
             videos_tab = page.locator("button[aria-label='الفيديوهات'], button:has-text('videocam')").first
-
-            download_btn = page.locator(
-                "button:has-text('Download'):not(.header-get-app-button):not(.add-ingredient-button):not([disabled]), "
-                "button:has-text('تحميل'):not(.add-ingredient-button):not([disabled]), "
-                "button[aria-label*='Download' i]:not(.add-ingredient-button):not([disabled]), "
-                "button[aria-label*='تحميل' i]:not(.add-ingredient-button):not([disabled])"
-            ).first
-
             approved = False
-            retries = 0
-            max_retries = 3
             deadline = time.time() + 480
 
             while time.time() < deadline:
-                # 1. الضغط على "موافقة" مرة واحدة فقط
+                if captured_video["saved"]:
+                    return
+
+                # 1. الضغط على موافقة مرة واحدة فقط
                 if not approved and approve_btn.is_visible():
                     print("Approval dialog detected! Clicking approve ONCE...")
                     try:
@@ -100,53 +100,51 @@ def generate_video(prompt: str):
                     except Exception:
                         approve_btn.evaluate("el => el.click()")
                     approved = True
-                    # نستنى 10 ثواني بعد الموافقة عشان التوليد يبدأ فعلًا
                     page.wait_for_timeout(10000)
-                    # نضغط على تبويب الفيديوهات عشان نشوف الفيديو وهو بيتولّد
                     if videos_tab.is_visible():
                         videos_tab.click()
                     continue
 
-                # 2. لو ظهر زر التحميل مباشرة
-                if download_btn.is_visible():
-                    print("Download button found! Downloading video...")
-                    with page.expect_download() as download_info:
-                        download_btn.click()
-                    download_info.value.save_as(OUTPUT_VIDEO)
-                    print(f"Video saved to {OUTPUT_VIDEO}")
-                    return
+                # 2. بعد الموافقة: نحاول الضغط على بطاقة الفيديو المصغّرة عشان يفتح المشغّل ويتحمل
+                if approved:
+                    play_card = page.locator("img").first
+                    if play_card.is_visible():
+                        try:
+                            play_card.click(force=True)
+                            page.wait_for_timeout(4000)
+                        except Exception:
+                            pass
 
-                # 3. لو ظهر عنصر <video> جديد على الصفحة
-                if approved and page.locator("video").count() > 0:
-                    video_el = page.locator("video").first
-                    src = video_el.get_attribute("src")
-                    if src and src.startswith("http"):
-                        print(f"Video element found! Downloading from src: {src[:80]}...")
-                        resp = page.request.get(src)
-                        if resp.ok:
-                            with open(OUTPUT_VIDEO, "wb") as f:
-                                f.write(resp.body())
-                            print(f"Video saved directly to {OUTPUT_VIDEO}")
-                            return
+                    # لو ظهر زر تحميل جوه المشغّل
+                    dl = page.locator(
+                        "button[aria-label*='تحميل' i], button[aria-label*='Download' i], "
+                        "button:has-text('تحميل'), button:has-text('Download')"
+                    ).first
+                    if dl.is_visible():
+                        print("Download button found inside preview! Downloading...")
+                        with page.expect_download() as download_info:
+                            dl.click()
+                        download_info.value.save_as(OUTPUT_VIDEO)
+                        print(f"Video saved to {OUTPUT_VIDEO}")
+                        return
 
-                # 4. لو ظهر خطأ وإعادة المحاولة
-                if retry_btn.is_visible():
-                    if retries < max_retries:
-                        retries += 1
-                        print(f"Google Flow returned an error. Clicking retry ({retries}/{max_retries})...")
-                        retry_btn.click()
-                        page.wait_for_timeout(6000)
-                    else:
-                        raise RuntimeError("Google Flow kept returning 'حدث خطأ' after 3 retries.")
+                    # لو ظهر عنصر <video>
+                    if page.locator("video").count() > 0:
+                        src = page.locator("video").first.get_attribute("src")
+                        if src and src.startswith("http"):
+                            resp = page.request.get(src)
+                            if resp.ok and len(resp.body()) > 50_000:
+                                with open(OUTPUT_VIDEO, "wb") as f:
+                                    f.write(resp.body())
+                                print(f"Video saved from <video> src to {OUTPUT_VIDEO}")
+                                return
 
                 page.wait_for_timeout(5000)
 
-            raise TimeoutError("Timed out waiting for video download button or <video> element.")
+            raise TimeoutError("Video was generated but could not be downloaded.")
 
         except Exception as e:
-            dump_buttons(page)
             page.screenshot(path="debug_screenshot.png", full_page=True)
-            print("Saved debug_screenshot.png")
             raise e
         finally:
             browser.close()

@@ -21,8 +21,10 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install Playwright & Chromium
+      - name: Install Playwright, Chromium & Xvfb
         run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb
           pip install playwright
           playwright install chromium
           playwright install-deps chromium
@@ -30,7 +32,7 @@ jobs:
       - name: Generate video with Google Flow
         env:
           FLOW_STORAGE_STATE: ${{ secrets.FLOW_STORAGE_STATE }}
-        run: python generate_flow.py "${{ github.event.inputs.prompt }}"
+        run: xvfb-run -a python generate_flow.py "Generate a 9:16 vertical video: ${{ github.event.inputs.prompt }}"
 
       - name: Upload generated video as Artifact
         if: success()
@@ -38,6 +40,7 @@ jobs:
         with:
           name: flow-generated-video
           path: output.mp4
+
       - name: Upload debug screenshot on failure
         if: failure()
         uses: actions/upload-artifact@v4

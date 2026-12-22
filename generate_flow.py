@@ -48,12 +48,12 @@ def generate_video(prompt: str):
             gen_btn.click()
             print("Generation started, waiting for video...")
 
-            # البحث عن زر التحميل الفعلي فقط (مع استبعاد رابط App Store في الهيدر)
+            # البحث عن زر تحميل الفيديو الفعلي (مع استبعاد رابط App Store وزر إضافة عنصر add-ingredient-button والأزرار المعطّلة)
             download_btn = page.locator(
-                "button:has-text('Download'):not(.header-get-app-button), "
-                "button:has-text('تحميل'), "
-                "button[aria-label*='Download' i], "
-                "button[aria-label*='تحميل' i]"
+                "button:has-text('Download'):not(.header-get-app-button):not(.add-ingredient-button):not([disabled]), "
+                "button:has-text('تحميل'):not(.add-ingredient-button):not([disabled]), "
+                "button[aria-label*='Download' i]:not(.add-ingredient-button):not([disabled]), "
+                "button[aria-label*='تحميل' i]:not(.add-ingredient-button):not([disabled])"
             ).first
 
             download_btn.wait_for(state="visible", timeout=300000)

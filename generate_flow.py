@@ -1,6 +1,5 @@
 import os
 import sys
-import time
 from playwright.sync_api import sync_playwright
 
 STORAGE_PATH = "storage_state.json"
@@ -25,18 +24,19 @@ def generate_video(prompt: str):
         page = context.new_page()
 
         print("Opening Google Flow...")
-        page.goto("https://flow.google.com", wait_until="networkidle", timeout=60000)
+        page.goto("https://flow.google.com", wait_until="domcontentloaded", timeout=60000)
+        page.wait_for_timeout(5000)
+        print("Current URL:", page.url)
 
         # تأكيد إن الجلسة شغالة ومش محوّلنا لصفحة تسجيل الدخول
         if "accounts.google.com" in page.url:
             raise RuntimeError("Session expired! Please update FLOW_STORAGE_STATE secret.")
 
-        # TODO: لو واجهة Google Flow عندك مختلفة، هنظبط الـ selectors دي من أول test run
         # مثال: الضغط على زر مشروع جديد
         new_project = page.locator("button:has-text('New project'), button:has-text('مشروع جديد')").first
         if new_project.is_visible(timeout=5000):
             new_project.click()
-            page.wait_for_load_state("networkidle")
+            page.wait_for_timeout(5000)
 
         # كتابة البرومبت
         prompt_box = page.locator("textarea, [contenteditable='true']").first

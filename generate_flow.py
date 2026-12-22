@@ -1,5 +1,6 @@
 import os
 import sys
+import time
 from playwright.sync_api import sync_playwright
 
 STORAGE_PATH = "storage_state.json"
@@ -14,13 +15,11 @@ def setup_session():
 
 def dump_buttons(page):
     print("\n--- VISIBLE BUTTONS ON PAGE ---")
-    buttons = page.locator("button:visible").all()
-    for i, btn in enumerate(buttons):
+    for i, btn in enumerate(page.locator("button:visible").all()):
         try:
             text = btn.inner_text().strip().replace("\n", " ")[:40]
             aria = btn.get_attribute("aria-label") or ""
-            cls = btn.get_attribute("class") or ""
-            print(f"[{i}] text='{text}' | aria='{aria}' | class='{cls[:60]}'")
+            print(f"[{i}] text='{text}' | aria='{aria}'")
         except Exception:
             pass
     print("-------------------------------\n")
@@ -28,7 +27,10 @@ def dump_buttons(page):
 def generate_video(prompt: str):
     setup_session()
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
+        browser = p.chromium.launch(
+            headless=True,
+            args=["--disable-blink-features=AutomationControlled", "--no-sandbox"],
+        )
         context = browser.new_context(
             storage_state=STORAGE_PATH,
             viewport={"width": 1280, "height": 800},
@@ -45,7 +47,7 @@ def generate_video(prompt: str):
             if "accounts.google.com" in page.url:
                 raise RuntimeError("Session expired! Please update FLOW_STORAGE_STATE secret.")
 
-            # الضغط على مشروع جديد
+            # الضغط على مشروع جديد إن وجد
             new_project = page.locator("button:has-text('New project'), button:has-text('مشروع جديد')").first
             if new_project.is_visible(timeout=5000):
                 new_project.click()
@@ -55,27 +57,48 @@ def generate_video(prompt: str):
             prompt_box = page.locator("textarea, [contenteditable='true']").first
             prompt_box.wait_for(state="visible", timeout=20000)
             prompt_box.fill(prompt)
+            page.wait_for_timeout(1000)
 
-            # الضغط على زر التوليد
-            gen_btn = page.locator("button:has-text('Generate'), button:has-text('توليد'), button[type='submit']").first
+            # الضغط على زر الإرسال الفعلي (بدء الإنشاء)
+            gen_btn = page.locator(
+                "button[aria-label*='بدء الإنشاء'], button[aria-label*='Generate' i], button:has-text('arrow_forward')"
+            ).first
             gen_btn.click()
-            print("Generation started, waiting for video...")
+            print("Generation started, monitoring status...")
 
-            # البحث عن زر تحميل الفيديو الفعلي
+            # حلقة مراقبة لحد 3 دقايق: لو ظهر "إعادة المحاولة" ندوس عليه تلقائيًا (بحد أقصى 3 مرات)
+            retries = 0
+            max_retries = 3
             download_btn = page.locator(
                 "button:has-text('Download'):not(.header-get-app-button):not(.add-ingredient-button):not([disabled]), "
                 "button:has-text('تحميل'):not(.add-ingredient-button):not([disabled]), "
                 "button[aria-label*='Download' i]:not(.add-ingredient-button):not([disabled]), "
                 "button[aria-label*='تحميل' i]:not(.add-ingredient-button):not([disabled])"
             ).first
+            retry_btn = page.locator("button:has-text('إعادة المحاولة'), button:has-text('Retry')").first
 
-            download_btn.wait_for(state="visible", timeout=180000)
+            deadline = time.time() + 180
+            while time.time() < deadline:
+                if download_btn.is_visible():
+                    print("Download button found! Downloading video...")
+                    with page.expect_download() as download_info:
+                        download_btn.click()
+                    download_info.value.save_as(OUTPUT_VIDEO)
+                    print(f"Video saved to {OUTPUT_VIDEO}")
+                    return
 
-            with page.expect_download() as download_info:
-                download_btn.click()
-            download = download_info.value
-            download.save_as(OUTPUT_VIDEO)
-            print(f"Video saved to {OUTPUT_VIDEO}")
+                if retry_btn.is_visible():
+                    if retries < max_retries:
+                        retries += 1
+                        print(f"Google Flow returned an error. Clicking retry ({retries}/{max_retries})...")
+                        retry_btn.click()
+                        page.wait_for_timeout(5000)
+                    else:
+                        raise RuntimeError("Google Flow kept returning 'حدث خطأ' after 3 retries.")
+
+                page.wait_for_timeout(3000)
+
+            raise TimeoutError("Timed out waiting for video download button.")
 
         except Exception as e:
             dump_buttons(page)

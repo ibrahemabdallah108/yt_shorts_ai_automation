@@ -15,11 +15,11 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
         run: |
           python3 - << 'EOF'
-          import os, json, urllib.request, urllib.parse
+          import os, json, urllib.request, urllib.parse, urllib.error
 
-          cid = os.environ.get("YT_CLIENT_ID", "")
-          csec = os.environ.get("YT_CLIENT_SECRET", "")
-          rtok = os.environ.get("YT_REFRESH_TOKEN", "")
+          cid = os.environ.get("YT_CLIENT_ID", "").strip()
+          csec = os.environ.get("YT_CLIENT_SECRET", "").strip()
+          rtok = os.environ.get("YT_REFRESH_TOKEN", "").strip()
 
           if not (cid and csec and rtok):
               raise SystemExit("❌ Missing one of YOUTUBE_CLIENT_ID / YOUTUBE_CLIENT_SECRET / YOUTUBE_REFRESH_TOKEN")
@@ -33,11 +33,16 @@ jobs:
           }).encode("utf-8")
 
           req = urllib.request.Request("https://oauth2.googleapis.com/token", data=data, method="POST")
-          with urllib.request.urlopen(req, timeout=30) as resp:
-              token_data = json.loads(resp.read().decode("utf-8"))
-              access_token = token_data.get("access_token")
-              if not access_token:
-                  raise SystemExit(f"❌ Failed to get access_token: {token_data}")
+          try:
+              with urllib.request.urlopen(req, timeout=30) as resp:
+                  token_data = json.loads(resp.read().decode("utf-8"))
+                  access_token = token_data.get("access_token")
+                  if not access_token:
+                      raise SystemExit(f"❌ Failed to get access_token: {token_data}")
+          except urllib.error.HTTPError as e:
+              print("❌ Google OAuth Error:", e.read().decode("utf-8"))
+              raise SystemExit(1)
+
           print("✅ 1. OAuth Refresh Token works!")
 
           # 2. اختبار الاتصال بقناة دماغ تانية
@@ -45,13 +50,17 @@ jobs:
               "https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&mine=true",
               headers={"Authorization": f"Bearer {access_token}"}
           )
-          with urllib.request.urlopen(req2, timeout=30) as resp2:
-              ch = json.loads(resp2.read().decode("utf-8"))
-              items = ch.get("items", [])
-              if not items:
-                  raise SystemExit("❌ Connected, but no YouTube channel found for this account.")
-              title = items[0]["snippet"]["title"]
-              subs = items[0]["statistics"].get("subscriberCount", "0")
-              print(f"✅ 2. Connected to channel: {title} (Subscribers: {subs})")
-              print("🎉 YouTube upload credentials are 100% READY for tomorrow!")
+          try:
+              with urllib.request.urlopen(req2, timeout=30) as resp2:
+                  ch = json.loads(resp2.read().decode("utf-8"))
+                  items = ch.get("items", [])
+                  if not items:
+                      raise SystemExit("❌ Connected, but no YouTube channel found for this account.")
+                  title = items[0]["snippet"]["title"]
+                  subs = items[0]["statistics"].get("subscriberCount", "0")
+                  print(f"✅ 2. Connected to channel: {title} (Subscribers: {subs})")
+                  print("🎉 YouTube upload credentials are 100% READY for tomorrow!")
+          except urllib.error.HTTPError as e:
+              print("❌ YouTube API Error:", e.read().decode("utf-8"))
+              raise SystemExit(1)
           EOF

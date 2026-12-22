@@ -12,6 +12,19 @@ def setup_session():
     with open(STORAGE_PATH, "w", encoding="utf-8") as f:
         f.write(state)
 
+def dump_buttons(page):
+    print("\n--- VISIBLE BUTTONS ON PAGE ---")
+    buttons = page.locator("button:visible").all()
+    for i, btn in enumerate(buttons):
+        try:
+            text = btn.inner_text().strip().replace("\n", " ")[:40]
+            aria = btn.get_attribute("aria-label") or ""
+            cls = btn.get_attribute("class") or ""
+            print(f"[{i}] text='{text}' | aria='{aria}' | class='{cls[:60]}'")
+        except Exception:
+            pass
+    print("-------------------------------\n")
+
 def generate_video(prompt: str):
     setup_session()
     with sync_playwright() as p:
@@ -48,7 +61,7 @@ def generate_video(prompt: str):
             gen_btn.click()
             print("Generation started, waiting for video...")
 
-            # البحث عن زر تحميل الفيديو الفعلي (مع استبعاد رابط App Store وزر إضافة عنصر add-ingredient-button والأزرار المعطّلة)
+            # البحث عن زر تحميل الفيديو الفعلي
             download_btn = page.locator(
                 "button:has-text('Download'):not(.header-get-app-button):not(.add-ingredient-button):not([disabled]), "
                 "button:has-text('تحميل'):not(.add-ingredient-button):not([disabled]), "
@@ -56,7 +69,7 @@ def generate_video(prompt: str):
                 "button[aria-label*='تحميل' i]:not(.add-ingredient-button):not([disabled])"
             ).first
 
-            download_btn.wait_for(state="visible", timeout=300000)
+            download_btn.wait_for(state="visible", timeout=180000)
 
             with page.expect_download() as download_info:
                 download_btn.click()
@@ -65,6 +78,7 @@ def generate_video(prompt: str):
             print(f"Video saved to {OUTPUT_VIDEO}")
 
         except Exception as e:
+            dump_buttons(page)
             page.screenshot(path="debug_screenshot.png", full_page=True)
             print("Saved debug_screenshot.png")
             raise e

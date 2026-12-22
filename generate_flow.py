@@ -23,42 +23,53 @@ def generate_video(prompt: str):
         )
         page = context.new_page()
 
-        print("Opening Google Flow...")
-        page.goto("https://flow.google.com", wait_until="domcontentloaded", timeout=60000)
-        page.wait_for_timeout(5000)
-        print("Current URL:", page.url)
-
-        # تأكيد إن الجلسة شغالة ومش محوّلنا لصفحة تسجيل الدخول
-        if "accounts.google.com" in page.url:
-            raise RuntimeError("Session expired! Please update FLOW_STORAGE_STATE secret.")
-
-        # مثال: الضغط على زر مشروع جديد
-        new_project = page.locator("button:has-text('New project'), button:has-text('مشروع جديد')").first
-        if new_project.is_visible(timeout=5000):
-            new_project.click()
+        try:
+            print("Opening Google Flow...")
+            page.goto("https://flow.google.com", wait_until="domcontentloaded", timeout=60000)
             page.wait_for_timeout(5000)
+            print("Current URL:", page.url)
 
-        # كتابة البرومبت
-        prompt_box = page.locator("textarea, [contenteditable='true']").first
-        prompt_box.wait_for(state="visible", timeout=20000)
-        prompt_box.fill(prompt)
+            if "accounts.google.com" in page.url:
+                raise RuntimeError("Session expired! Please update FLOW_STORAGE_STATE secret.")
 
-        # الضغط على زر التوليد
-        gen_btn = page.locator("button:has-text('Generate'), button:has-text('توليد'), button[type='submit']").first
-        gen_btn.click()
-        print("Generation started, waiting for video...")
+            # الضغط على مشروع جديد
+            new_project = page.locator("button:has-text('New project'), button:has-text('مشروع جديد')").first
+            if new_project.is_visible(timeout=5000):
+                new_project.click()
+                page.wait_for_timeout(5000)
 
-        # انتظار ظهور زر التحميل (بحد أقصى 5 دقائق)
-        download_btn = page.locator("button:has-text('Download'), a:has-text('Download'), button:has-text('تحميل')").first
-        download_btn.wait_for(state="visible", timeout=300000)
+            # كتابة البرومبت
+            prompt_box = page.locator("textarea, [contenteditable='true']").first
+            prompt_box.wait_for(state="visible", timeout=20000)
+            prompt_box.fill(prompt)
 
-        with page.expect_download() as download_info:
-            download_btn.click()
-        download = download_info.value
-        download.save_as(OUTPUT_VIDEO)
-        print(f"Video saved to {OUTPUT_VIDEO}")
+            # الضغط على زر التوليد
+            gen_btn = page.locator("button:has-text('Generate'), button:has-text('توليد'), button[type='submit']").first
+            gen_btn.click()
+            print("Generation started, waiting for video...")
 
-        browser.close()
+            # البحث عن زر التحميل الفعلي فقط (مع استبعاد رابط App Store في الهيدر)
+            download_btn = page.locator(
+                "button:has-text('Download'):not(.header-get-app-button), "
+                "button:has-text('تحميل'), "
+                "button[aria-label*='Download' i], "
+                "button[aria-label*='تحميل' i]"
+            ).first
+
+            download_btn.wait_for(state="visible", timeout=300000)
+
+            with page.expect_download() as download_info:
+                download_btn.click()
+            download = download_info.value
+            download.save_as(OUTPUT_VIDEO)
+            print(f"Video saved to {OUTPUT_VIDEO}")
+
+        except Exception as e:
+            page.screenshot(path="debug_screenshot.png", full_page=True)
+            print("Saved debug_screenshot.png")
+            raise e
+        finally:
+            browser.close()
 
 if __name__ == "__main__":
     test_prompt = sys.argv[1] if len(sys.argv) > 1 else "Vertical 9:16 3D Pixar style cute coffee cup talking happily in a warm cafe"

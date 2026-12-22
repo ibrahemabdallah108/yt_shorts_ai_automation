@@ -38,3 +38,9 @@ jobs:
         with:
           name: flow-generated-video
           path: output.mp4
+      - name: Upload debug screenshot on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-screenshot
+          path: debug_screenshot.png

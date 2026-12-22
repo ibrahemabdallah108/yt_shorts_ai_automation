@@ -72,7 +72,7 @@ def generate_video(prompt: str):
             gen_btn.click()
             print("Generation started, monitoring status...")
 
-            # العناصر اللي هنراقبها (استخدام get_by_text لأن خيارات الموافقة ليست <button>)
+            # العناصر اللي هنراقبها
             approve_btn = page.get_by_text("الموافقة دائمًا في المشروع").or_(
                 page.get_by_text("موافقة", exact=True)
             ).or_(
@@ -98,7 +98,10 @@ def generate_video(prompt: str):
                 # 1. لو ظهر طلب تأكيد الوحدات (موافقة)
                 if approve_btn.is_visible():
                     print("Approval dialog detected! Clicking approve...")
-                    approve_btn.click()
+                    try:
+                        approve_btn.click(force=True, timeout=5000)
+                    except Exception:
+                        approve_btn.evaluate("el => el.click()")
                     page.wait_for_timeout(4000)
                     continue
 

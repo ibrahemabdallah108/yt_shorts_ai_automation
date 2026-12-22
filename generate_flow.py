@@ -27,9 +27,15 @@ def dump_buttons(page):
 def generate_video(prompt: str):
     setup_session()
     with sync_playwright() as p:
+        # تشغيل المتصفح في وضع غير Headless مع xvfb-run لتقليل كشف الأتمتة
         browser = p.chromium.launch(
-            headless=True,
-            args=["--disable-blink-features=AutomationControlled", "--no-sandbox"],
+            headless=False,
+            args=[
+                "--disable-blink-features=AutomationControlled",
+                "--no-sandbox",
+                "--disable-dev-shm-usage",
+                "--disable-gpu-sandbox",
+            ],
         )
         context = browser.new_context(
             storage_state=STORAGE_PATH,
@@ -57,7 +63,7 @@ def generate_video(prompt: str):
             prompt_box = page.locator("textarea, [contenteditable='true']").first
             prompt_box.wait_for(state="visible", timeout=20000)
             prompt_box.fill(prompt)
-            page.wait_for_timeout(1000)
+            page.wait_for_timeout(1500)
 
             # الضغط على زر الإرسال الفعلي (بدء الإنشاء)
             gen_btn = page.locator(
@@ -66,19 +72,36 @@ def generate_video(prompt: str):
             gen_btn.click()
             print("Generation started, monitoring status...")
 
-            # حلقة مراقبة لحد 3 دقايق: لو ظهر "إعادة المحاولة" ندوس عليه تلقائيًا (بحد أقصى 3 مرات)
-            retries = 0
-            max_retries = 3
+            # الأزرار اللي هنراقبها
+            approve_btn = page.locator(
+                "button:has-text('الموافقة دائمًا في المشروع'), "
+                "button:has-text('موافقة'), "
+                "button:has-text('Always approve'), "
+                "button:has-text('Approve')"
+            ).first
+
+            retry_btn = page.locator("button:has-text('إعادة المحاولة'), button:has-text('Retry')").first
+
             download_btn = page.locator(
                 "button:has-text('Download'):not(.header-get-app-button):not(.add-ingredient-button):not([disabled]), "
                 "button:has-text('تحميل'):not(.add-ingredient-button):not([disabled]), "
                 "button[aria-label*='Download' i]:not(.add-ingredient-button):not([disabled]), "
                 "button[aria-label*='تحميل' i]:not(.add-ingredient-button):not([disabled])"
             ).first
-            retry_btn = page.locator("button:has-text('إعادة المحاولة'), button:has-text('Retry')").first
 
-            deadline = time.time() + 180
+            retries = 0
+            max_retries = 3
+            deadline = time.time() + 240  # 4 دقائق كحد أقصى
+
             while time.time() < deadline:
+                # 1. لو ظهر طلب تأكيد الوحدات (موافقة)
+                if approve_btn.is_visible():
+                    print("Approval dialog detected! Clicking approve...")
+                    approve_btn.click()
+                    page.wait_for_timeout(4000)
+                    continue
+
+                # 2. لو ظهر زر التحميل
                 if download_btn.is_visible():
                     print("Download button found! Downloading video...")
                     with page.expect_download() as download_info:
@@ -87,12 +110,13 @@ def generate_video(prompt: str):
                     print(f"Video saved to {OUTPUT_VIDEO}")
                     return
 
+                # 3. لو ظهر خطأ وإعادة المحاولة
                 if retry_btn.is_visible():
                     if retries < max_retries:
                         retries += 1
                         print(f"Google Flow returned an error. Clicking retry ({retries}/{max_retries})...")
                         retry_btn.click()
-                        page.wait_for_timeout(5000)
+                        page.wait_for_timeout(6000)
                     else:
                         raise RuntimeError("Google Flow kept returning 'حدث خطأ' after 3 retries.")
 
@@ -109,5 +133,5 @@ def generate_video(prompt: str):
             browser.close()
 
 if __name__ == "__main__":
-    test_prompt = sys.argv[1] if len(sys.argv) > 1 else "Vertical 9:16 3D Pixar style cute coffee cup talking happily in a warm cafe"
+    test_prompt = sys.argv[1] if len(sys.argv) > 1 else "Generate a 9:16 vertical video: 3D Pixar style cute coffee cup talking happily in a warm cafe"
     generate_video(test_prompt)

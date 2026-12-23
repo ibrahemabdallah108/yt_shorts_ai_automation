@@ -1,0 +1,38 @@
+name: AI Brain (Content Planner)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 16 * * *' # يشتغل يوميًا الساعة 6 مساءً بتوقيت مصر (4 مساءً UTC)
+
+permissions:
+  contents: write
+
+jobs:
+  plan-next-video:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run AI Brain
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python ai_brain.py
+
+      - name: Commit generated plan & state
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add next_video.json brain_state.json
+          git diff --cached --quiet || git commit -m "🤖 AI Brain: generate next video plan"
+          git push

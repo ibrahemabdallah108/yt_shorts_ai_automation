@@ -1,0 +1,60 @@
+{
+  "series_title": "أسرار الكنكة العجيبة",
+  "episode_number": 1,
+  "total_episodes": 3,
+  "characters": [
+    {
+      "name": "عم صابر",
+      "visual_description_en": "A 3D Pixar-style elderly Egyptian man with a warm smile, gray mustache, wearing a traditional brown galabiya and a white turban, expressive eyes."
+    }
+  ],
+  "youtube_title": "الكنكة اللي بتعرف المستقبل! ☕😳 #shorts",
+  "youtube_description": "قصة خيالية ممتعة عن قهوة عم صابر اللي بتقرأ الأفكار، إيه اللي حصل لما شرب منها؟",
+  "hashtags": [
+    "#shorts",
+    "#قصص",
+    "#دماغ_تانية",
+    "#انيميشن"
+  ],
+  "tags": [
+    "قصص مصرية",
+    "انيميشن",
+    "shorts",
+    "قصص خيالية"
+  ],
+  "thumbnail_prompt_en": "vertical 9:16 high contrast 3D Pixar style thumbnail of an elderly Egyptian man looking shocked at a glowing coffee pot, dramatic lighting, vibrant colors",
+  "thumbnail_text_ar": "الكنكة بتنطق!",
+  "scenes": [
+    {
+      "scene_number": 1,
+      "duration_sec": 10,
+      "narration_ar": "تخيل تشرب فنجان قهوة الصبح، وفجأة الكنكة تكلمك وتقولك أنت ناوي تعمل إيه النهارده؟",
+      "video_prompt_en": "vertical 9:16 3D Pixar-style animation of عم صابر holding a glowing coffee pot in a cozy traditional Egyptian kitchen, surprised expression, cinematic lighting"
+    },
+    {
+      "scene_number": 2,
+      "duration_sec": 10,
+      "narration_ar": "عم صابر اتفاجأ ووقع الفنجان من إيده، وبص للكنكة وقالها: 'أنتِ جنية ولا إيه الحكاية؟'",
+      "video_prompt_en": "vertical 9:16 3D Pixar-style animation of عم صابر staring in disbelief at the coffee pot on the wooden table, comic shock, vibrant colors"
+    },
+    {
+      "scene_number": 3,
+      "duration_sec": 10,
+      "narration_ar": "الكنكة ضحكت بصوت رقيق وقالت له: 'يا عم صابر أنا مش جنية، أنا مرآة أفكارك اللي مش بتكدب!'",
+      "video_prompt_en": "vertical 9:16 3D Pixar-style animation of the coffee pot moving slightly as if speaking, magical sparks around it, cozy background"
+    },
+    {
+      "scene_number": 4,
+      "duration_sec": 10,
+      "narration_ar": "ومن يومها، عم صابر مبقاش يشرب قهوة لوحده، وبقى ياخد رأي الكنكة في كل مصيبة جديدة!",
+      "video_prompt_en": "vertical 9:16 3D Pixar-style animation of عم صابر sitting happily next to the coffee pot, laughing and talking to it, warm atmosphere"
+    },
+    {
+      "scene_number": 5,
+      "duration_sec": 10,
+      "narration_ar": "تفتكروا لو كفنجان قهوتك نطق هيقولك إيه؟ اكتبوا في الكومنتات واستنوا الحلقة التانية!",
+      "video_prompt_en": "vertical 9:16 3D Pixar-style close up of عم صابر winking at the camera with a mischievous smile, glowing coffee pot in the background"
+    }
+  ],
+  "generated_at": "2026-12-23T21:20:28.760678+00:00"
+}

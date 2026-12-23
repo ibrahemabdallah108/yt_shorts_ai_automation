@@ -13,6 +13,36 @@ GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 STATE_FILE = "brain_state.json"
 OUTPUT_FILE = "next_video.json"
 
+# شخصيات البداية للسلسلة الأولى فقط (بعد انتهاء أجزائها بيبتكر الـ AI شخصيات جديدة تلقائيًا)
+STARTER_CHARACTERS = [
+    {
+        "name": "طارق",
+        "role": "البطل الطيب المخلص صاحب السر المخفي",
+        "visual_description_en": (
+            "Tariq, a 3D Pixar-style anthropomorphic character with a vintage scratched copper "
+            "coffee-pot head (kanaka) and expressive glowing eyes, wearing a rugged workshop "
+            "oil-stained apron over a dark rolled-sleeve shirt"
+        ),
+    },
+    {
+        "name": "سلمى",
+        "role": "الصديقة الوفية التي تضحي ولا تبيع من تحب",
+        "visual_description_en": (
+            "Salma, a 3D Pixar-style anthropomorphic character with a smooth white ceramic "
+            "coffee-cup head and warm expressive eyes, wearing a cozy green knit sweater "
+            "and a casual dark skirt"
+        ),
+    },
+    {
+        "name": "المدام فخيمة",
+        "role": "سيدة الأعمال المغرورة التي تختبر وتغري بالمال",
+        "visual_description_en": (
+            "Madame Fakhima, a 3D Pixar-style arrogant wealthy businesswoman wearing a sharp "
+            "maroon tailored blazer, luxury gold sunglasses, and expensive jewelry"
+        ),
+    },
+]
+
 
 def get_youtube_access_token():
     data = urllib.parse.urlencode({
@@ -47,7 +77,6 @@ def fetch_channel_and_analytics(access_token):
             "video_count": items[0]["statistics"].get("videoCount", "0"),
         }
 
-    # سحب آخر 10 فيديوهات من القناة
     search_mine = yt_get(
         "https://www.googleapis.com/youtube/v3/search?part=snippet&forMine=true&type=video&maxResults=10&order=date",
         access_token
@@ -59,7 +88,7 @@ def fetch_channel_and_analytics(access_token):
     return {"channel": channel_info, "recent_videos": recent_videos}
 
 
-def fetch_competitors(access_token, query="قصص 3D انيميشن shorts"):
+def fetch_competitors(access_token, query="قصص 3D انيميشن اختبار الوفاء shorts"):
     encoded = urllib.parse.quote(query)
     url = f"https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoDuration=short&maxResults=8&order=viewCount&q={encoded}"
     res = yt_get(url, access_token)
@@ -85,7 +114,6 @@ def save_state(state):
 
 
 def call_gemini(prompt):
-    # الموديلات الجديدة المتاحة بترتيب الأولوية
     models = [
         "gemini-3.8-flash",
         "gemini-3.5-flash-lite",
@@ -131,9 +159,41 @@ def main():
     analytics = fetch_channel_and_analytics(access_token)
     competitors = fetch_competitors(access_token)
 
+    is_continuing = (
+        state.get("current_series")
+        and state.get("episode_number", 0) < state.get("total_episodes", 0)
+        and state.get("characters")
+    )
+
+    if is_continuing:
+        mode_instruction = f"""
+الحالة: استكمال سلسلة جارية!
+- يجب استكمال السلسلة الحالية: "{state['current_series']}"
+- رقم الحلقة القادمة: {state['episode_number'] + 1} من أصل {state['total_episodes']}
+- **ممنوع تغيير الشخصيات!** التزم بنفس هذه الشخصيات حرفيًا واستخدم visual_description_en الخاص بها في كل مشهد بدون أي كلمات عربية داخل video_prompt_en:
+{json.dumps(state['characters'], ensure_ascii=False)}
+"""
+    elif not state.get("history"):
+        mode_instruction = f"""
+الحالة: أول سلسلة في القناة!
+- ابدأ سلسلة جديدة مشوقة من 2 أو 3 حلقات (episode_number = 1) باستخدام هذه الشخصيات الرسمية للبداية:
+{json.dumps(STARTER_CHARACTERS, ensure_ascii=False)}
+"""
+    else:
+        mode_instruction = f"""
+الحالة: سلسلة جديدة كليًا بشخصيات جديدة تمامًا!
+- انتهت السلسلة السابقة تمامًا، لذلك يجب ابتكار:
+  1. **شخصيات 3D Pixar جديدة تمامًا** (3 شخصيات: بطل طيب يخفي سرًا، صديق/شريك وفيّ، وشرير مغرور/غني) بأسماء وأشكال مجسمة/مبتكرة جديدة لم تُستخدم في history.
+  2. لكل شخصية اكتب visual_description_en إنجليزي دقيق وثابت.
+  3. **فكرة ومكان وصراع وهدف أخلاقي جديد تمامًا**.
+- ابدأ من episode_number = 1.
+"""
+
     prompt = f"""
 أنت المخرج والكاتب الذكي لقناة يوتيوب شورتس مصرية اسمها "دماغ تانية".
 أنتج خطة الفيديو القادم بصيغة JSON فقط بدون أي نص خارج JSON.
+
+{mode_instruction}
 
 بيانات القناة الحالية:
 {json.dumps(analytics, ensure_ascii=False)}
@@ -141,43 +201,57 @@ def main():
 عناوين رائجة لدى المنافسين:
 {json.dumps(competitors, ensure_ascii=False)}
 
-حالة الذاكرة والسلسلة الحالية:
-{json.dumps(state, ensure_ascii=False)}
+سجل الحلقات السابقة (لتجنب تكرار الأفكار أو الشخصيات القديمة):
+{json.dumps(state.get("history", []), ensure_ascii=False)}
 
-القواعد:
-- إذا لم توجد سلسلة حالية أو اكتملت أجزاء السلسلة السابقة (episode_number >= total_episodes)، ابتكر سلسلة جديدة تمامًا بنيتش وفكرة وشخصيات جديدة أصلية.
-- إذا كانت هناك سلسلة جارية، أكمل الجزء التالي مع **ثبات تام في وصف الشخصيات الـ 3D** وشكلها وملابسها.
-- الأسلوب: حوار مصري عامي سريع وجذاب يناسب Reels/Shorts مدته 45-60 ثانية.
-- قسّم الفيديو إلى 5 مشاهد قصيرة متتالية، لكل مشهد وصف بصري إنجليزي دقيق (لـ Google Flow) مع نص الحوار العربي المصري.
-- أضف برومبت للصورة المصغّرة (9:16) ونص قصير عليها (2-3 كلمات صادمة).
-- أضف عنوانًا جذابًا ووصفًا وهاشتاجات وTags للـ SEO.
+القواعد الدرامية الصارمة (الخلطة الفيروسية):
+1. ممنوع البداية الهادئة أو عبارات مثل "تخيل لو...".
+2. التزم بترتيب الـ 5 مشاهد التالي بالضبط:
+   - المشهد 1 (Hook صادم من أول ثانيتين): سر مخفي أو اختبار ولاء أو مفاجأة بصرية قوية (مثل بطاقة VIP أو عرض سري أو خيانة ظاهرة).
+   - المشهد 2 (أزمة وتضحية): مشكلة ملموسة وتضحية حقيقية من الصديق الوفي.
+   - المشهد 3 (إهانة ودخول الشرير): الشرير يقلل من قيمة البطل ويعرض بديلًا أفخم.
+   - المشهد 4 (إغراء مالي ضخم ورفض قاطع): عرض برقم فلكي أو مصلحة ضخمة ← رفض مؤثر بكرامة.
+   - المشهد 5 (Cliffhanger): لحظة كشف حقيقة أو هوية سرية وتوقف مفاجئ يدعو لمتابعة الجزء القادم.
+3. الأسلوب: عامية مصرية سريعة ومشحونة عاطفيًا تناسب Shorts مدته 45-60 ثانية.
+4. في كل مشهد، اجعل video_prompt_en باللغة الإنجليزية فقط (9:16 vertical 3D Pixar style)، وانقل فيه الوصف البصري الإنجليزي الثابت للشخصيات الظاهرة في المشهد بدون كتابة أي حروف عربية داخله.
 
 أعد JSON بالهيكل التالي بالضبط:
 {{
   "series_title": "اسم السلسلة",
+  "moral_goal": "الهدف أو الرسالة الأخلاقية للقصة",
   "episode_number": 1,
-  "total_episodes": 3,
+  "total_episodes": 2,
   "characters": [
-    {{"name": "اسم الشخصية", "visual_description_en": "fixed 3D Pixar-style character sheet in English"}}
+    {{
+      "name": "اسم الشخصية بالعربي",
+      "role": "دورها في القصة",
+      "visual_description_en": "fixed 3D Pixar-style character description in English"
+    }}
   ],
-  "youtube_title": "عنوان جذاب أقل من 70 حرف #shorts",
-  "youtube_description": "وصف قصير مشوق",
-  "hashtags": ["#shorts", "#قصص", "#دماغ_تانية"],
-  "tags": ["قصص مصرية", "انيميشن", "shorts"],
-  "thumbnail_prompt_en": "vertical 9:16 high contrast 3D Pixar style thumbnail prompt",
+  "youtube_title": "عنوان صادم ومشوق أقل من 70 حرف #shorts",
+  "youtube_description": "وصف قصير مشوق يلمّح للسر",
+  "hashtags": ["#shorts", "#قصص", "#دماغ_تانية", "#اختبار_الوفاء"],
+  "tags": ["قصص مصرية", "انيميشن", "shorts", "اختبار الوفاء"],
+  "thumbnail_prompt_en": "vertical 9:16 high contrast 3D Pixar style dramatic thumbnail using exact fixed character descriptions, shocked expressions, glowing dramatic lighting",
   "thumbnail_text_ar": "كلمتين صادمتين",
   "scenes": [
     {{
       "scene_number": 1,
-      "duration_sec": 8,
-      "narration_ar": "النص بالعامية المصرية",
-      "video_prompt_en": "vertical 9:16 3D Pixar-style animated scene prompt with exact character consistency"
+      "beat": "hook",
+      "duration_sec": 10,
+      "narration_ar": "حوار مصري خاطف ومشوق",
+      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, dramatic lighting, exact English description of appearing characters, NO Arabic text"
     }}
   ]
 }}
 """
     plan = call_gemini(prompt)
     plan["generated_at"] = datetime.now(timezone.utc).isoformat()
+
+    # ضمان ثبات الشخصيات في منتصف السلسلة، وحفظ الشخصيات الجديدة في بداية سلسلة جديدة
+    if is_continuing:
+        plan["characters"] = state["characters"]
+        plan["series_title"] = state["current_series"]
 
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         json.dump(plan, f, ensure_ascii=False, indent=2)
@@ -189,11 +263,12 @@ def main():
     state["history"].append({
         "date": plan["generated_at"],
         "series": plan["series_title"],
+        "moral_goal": plan.get("moral_goal", ""),
         "episode": plan["episode_number"],
         "title": plan["youtube_title"]
     })
     save_state(state)
-    print(f"✅ Generated {OUTPUT_FILE} for: {plan['youtube_title']}")
+    print(f"✅ Generated {OUTPUT_FILE} for: {plan['youtube_title']} (Ep {plan['episode_number']}/{plan['total_episodes']})")
 
 
 if __name__ == "__main__":

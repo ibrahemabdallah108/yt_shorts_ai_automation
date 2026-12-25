@@ -25,6 +25,10 @@ def generate_with_account(prompt: str, account_label: str, state_json: str):
     with open(STORAGE_PATH, "w", encoding="utf-8") as f:
         f.write(state_json)
 
+    # إجبار Google Flow على توليد فيديو وليس صور
+    if "generate a" not in prompt.lower() or "video" not in prompt.lower():
+        prompt = f"Generate a 9:16 vertical video: {prompt}"
+
     captured_video = {"saved": False}
 
     with sync_playwright() as p:
@@ -44,7 +48,6 @@ def generate_with_account(prompt: str, account_label: str, state_json: str):
         )
         page = context.new_page()
 
-        # صائد الشبكة: أي استجابة فيديو MP4 يرجعها السيرفر تتحفظ فورًا
         def handle_response(response):
             if captured_video["saved"]:
                 return
@@ -100,6 +103,7 @@ def generate_with_account(prompt: str, account_label: str, state_json: str):
 
             videos_tab = page.locator("button[aria-label='الفيديوهات'], button:has-text('videocam')").first
             approved = False
+            retry_count = 0
             deadline = time.time() + 480
 
             while time.time() < deadline:
@@ -107,12 +111,15 @@ def generate_with_account(prompt: str, account_label: str, state_json: str):
                     print(f"[{account_label}] Done! Video already captured.")
                     return
 
-                # 0. لو Google Flow طلع خطأ مؤقت وظهر زرار "إعادة المحاولة"
+                # 0. حد أقصى 3 محاولات فقط لزر "إعادة المحاولة"
                 if retry_btn.is_visible():
-                    print(f"[{account_label}] Temporary error detected! Clicking Retry...")
+                    retry_count += 1
+                    if retry_count > 3:
+                        raise RuntimeError(f"[{account_label}] Retry failed 3 times, switching account...")
+                    print(f"[{account_label}] Temporary error detected! Clicking Retry ({retry_count}/3)...")
                     try:
                         retry_btn.click(force=True, timeout=5000)
-                        page.wait_for_timeout(5000)
+                        page.wait_for_timeout(6000)
                     except Exception:
                         pass
                     continue
@@ -159,12 +166,10 @@ def generate_with_account(prompt: str, account_label: str, state_json: str):
                         print(f"[{account_label}] Clicked generated video card!")
                         page.wait_for_timeout(4000)
 
-                    # لو صائد الشبكة لقط الفيديو بعد فتح البطاقة نرجع فورًا
                     if captured_video["saved"]:
                         print(f"[{account_label}] Done! Video captured right after opening card.")
                         return
 
-                    # لو ظهر عنصر <video>
                     if page.locator("video").count() > 0:
                         src = page.locator("video").first.get_attribute("src")
                         if src and src.startswith("http"):
@@ -176,7 +181,6 @@ def generate_with_account(prompt: str, account_label: str, state_json: str):
                                 print(f"[{account_label}] Video saved from <video> src to {OUTPUT_VIDEO}")
                                 return
 
-                    # لو ظهر زر تحميل: نضغط عليه ثم نختار جودة 720p من القائمة المنسدلة
                     dl = page.locator(
                         "button[aria-label*='تحميل' i], button[aria-label*='Download' i], "
                         "button:has-text('تحميل'), button:has-text('Download')"

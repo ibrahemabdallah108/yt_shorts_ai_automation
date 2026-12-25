@@ -1,5 +1,6 @@
 import os
 import sys
+import json
 import time
 from playwright.sync_api import sync_playwright
 
@@ -217,5 +218,16 @@ def generate_video(prompt: str):
 
 
 if __name__ == "__main__":
-    test_prompt = sys.argv[1] if len(sys.argv) > 1 else "Generate a 9:16 vertical video: 3D Pixar style cute coffee cup talking happily in a warm cafe"
-    generate_video(test_prompt)
+    prompt_to_use = ""
+    if os.path.exists("next_video.json"):
+        with open("next_video.json", "r", encoding="utf-8") as f:
+            plan = json.load(f)
+        scenes = plan.get("scenes", [])
+        if scenes:
+            prompt_to_use = scenes[0].get("video_prompt_en", "").strip()
+            print(f"🎬 Loaded Scene 1 prompt from next_video.json: {plan.get('youtube_title', '')}")
+
+    if not prompt_to_use:
+        prompt_to_use = sys.argv[1] if len(sys.argv) > 1 else "Generate a 9:16 vertical video: 3D Pixar style cute coffee cup talking happily in a warm cafe"
+
+    generate_video(prompt_to_use)

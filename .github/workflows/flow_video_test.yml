@@ -21,26 +21,45 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install Playwright, Chromium & Xvfb
+      - name: Install FFmpeg, Playwright, Chromium, Xvfb & YouTube dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb
-          pip install playwright
+          sudo apt-get install -y xvfb ffmpeg fonts-noto-core
+          pip install playwright pillow google-api-python-client google-auth-httplib2 google-auth-oauthlib
           playwright install chromium
           playwright install-deps chromium
 
-      - name: Generate video with Google Flow
+      - name: Generate video with Google Flow (with Primary & Backup account)
         env:
           FLOW_STORAGE_STATE: ${{ secrets.FLOW_STORAGE_STATE }}
+          FLOW_STORAGE_STATE_2: ${{ secrets.FLOW_STORAGE_STATE_2 }}
         run: |
           xvfb-run -a python generate_flow.py "Generate a 9:16 vertical video: ${{ github.event.inputs.prompt }}"
+
+      - name: Merge clips, build thumbnail & upload to YouTube
+        if: success()
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_PRIVACY_STATUS: "public"
+        run: |
+          # لو generate_flow.py طلع output.mp4، ننقله باسم scene_1.mp4 عشان merge_and_upload.py يلقطه
+          if [ -f "output.mp4" ]; then
+            mkdir -p clips
+            cp output.mp4 clips/scene_1.mp4
+          fi
+          python merge_and_upload.py
 
       - name: Upload generated video as Artifact
         if: success()
         uses: actions/upload-artifact@v4
         with:
           name: flow-generated-video
-          path: output.mp4
+          path: |
+            output.mp4
+            final_video.mp4
+            thumbnail.jpg
 
       - name: Upload debug screenshot on failure
         if: failure()

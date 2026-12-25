@@ -13,6 +13,16 @@ GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 STATE_FILE = "brain_state.json"
 OUTPUT_FILE = "next_video.json"
 
+# القواعد الذهبية الستة الثابتة المستخلصة من الفيديوهات الناجحة
+CORE_VIRAL_RULES = [
+    "1. قاعدة الهوك الفوري (0-5 ثواني): ممنوع المقدمات. ابدأ بأزمة بصرية غريبة أو اعتراف باختبار ولاء أو مشكلة يومية مضحكة ومبالغ فيها (جمادات/أطعمة بملامح بشرية).",
+    "2. قاعدة الصراع الثلاثي: (بطل مظلوم/مختلف/مخفي) + (شخصية وفية بتقف معاه بدون مصلحة) + (مجموعة متنمرة أو طرف متعالي غني).",
+    "3. قاعدة التصعيد والإغراء المستحيل: إهانة علنية أو تنمر، يتبعها اختبار صعب أو إغراء مالي ضخم (بالملايين) مقابل التخلي عن الوفاء.",
+    "4. قاعدة القيمة/السر المخفي (Twist): إما رفض الفلوس وكشف أن البطل 'الأصلي/النادر'، أو تأجيل الكشف بصدمة (مثل كرتونة أو كيس لا يُفتح إلا بعد وقت محدد).",
+    "5. قاعدة الحوار العامي الخاطف: جمل قصيرة جدًا (4-8 كلمات)، مشاعر واضحة (سخرية، دموع، تحدي)، صالحة للفهم حتى بدون صوت بفضل تعبيرات الوش المبالغ فيها.",
+    "6. قاعدة القفلة المعلّقة (Cliffhanger + Part 2 CTA): تنتهي الحلقة عند ذروة الفضول قبل لحظة الكشف النهائي أو الانتقام مع سؤال مباشر يدفع المشاهد لكتابة 'الجزء القادم' في الكومنتات.",
+]
+
 # شخصيات البداية للسلسلة الأولى فقط (بعد انتهاء أجزائها بيبتكر الـ AI شخصيات جديدة تلقائيًا)
 STARTER_CHARACTERS = [
     {
@@ -88,9 +98,9 @@ def fetch_channel_and_analytics(access_token):
     return {"channel": channel_info, "recent_videos": recent_videos}
 
 
-def fetch_competitors(access_token, query="قصص 3D انيميشن اختبار الوفاء shorts"):
+def fetch_competitors(access_token, query="قصص 3D انيميشن اختبار الوفاء الحب shorts"):
     encoded = urllib.parse.quote(query)
-    url = f"https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoDuration=short&maxResults=8&order=viewCount&q={encoded}"
+    url = f"https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoDuration=short&maxResults=10&order=viewCount&q={encoded}"
     res = yt_get(url, access_token)
     return [it["snippet"]["title"] for it in res.get("items", [])]
 
@@ -103,7 +113,9 @@ def load_state():
         "current_series": None,
         "episode_number": 0,
         "total_episodes": 0,
+        "last_cliffhanger": "",
         "characters": [],
+        "learned_insights": [],
         "history": []
     }
 
@@ -115,10 +127,9 @@ def save_state(state):
 
 def call_gemini(prompt):
     models = [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash-lite",
-        "gemini-3.5-flash",
-        "gemini-3.0-flash",
+        "gemini-2.5-flash",
+        "gemini-2.0-flash",
+        "gemini-1.5-flash",
     ]
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
@@ -170,30 +181,37 @@ def main():
 الحالة: استكمال سلسلة جارية!
 - يجب استكمال السلسلة الحالية: "{state['current_series']}"
 - رقم الحلقة القادمة: {state['episode_number'] + 1} من أصل {state['total_episodes']}
+- **ابدأ الحلقة فورًا من القفلة السابقة:** "{state.get('last_cliffhanger', '')}"
 - **ممنوع تغيير الشخصيات!** التزم بنفس هذه الشخصيات حرفيًا واستخدم visual_description_en الخاص بها في كل مشهد بدون أي كلمات عربية داخل video_prompt_en:
 {json.dumps(state['characters'], ensure_ascii=False)}
 """
     elif not state.get("history"):
         mode_instruction = f"""
 الحالة: أول سلسلة في القناة!
-- ابدأ سلسلة جديدة مشوقة من 2 أو 3 حلقات (episode_number = 1) باستخدام هذه الشخصيات الرسمية للبداية:
+- ابدأ سلسلة جديدة مشوقة من 3 أو 4 حلقات (episode_number = 1) باستخدام هذه الشخصيات الرسمية للبداية:
 {json.dumps(STARTER_CHARACTERS, ensure_ascii=False)}
 """
     else:
         mode_instruction = f"""
-الحالة: سلسلة جديدة كليًا بشخصيات جديدة تمامًا!
-- انتهت السلسلة السابقة تمامًا، لذلك يجب ابتكار:
-  1. **شخصيات 3D Pixar جديدة تمامًا** (3 شخصيات: بطل طيب يخفي سرًا، صديق/شريك وفيّ، وشرير مغرور/غني) بأسماء وأشكال مجسمة/مبتكرة جديدة لم تُستخدم في history.
+الحالة: سلسلة جديدة كليًا بشخصيات وعالم جديد تمامًا!
+- انتهت السلسلة السابقة، لذلك يجب ابتكار:
+  1. **شخصيات 3D Pixar جديدة تمامًا** (جمادات/أطعمة/أدوات بملامح بشرية، مثل: علبة نودلز، كيس سكويشي، شبشب، ساعة، إلخ) لم تُستخدم من قبل في history.
   2. لكل شخصية اكتب visual_description_en إنجليزي دقيق وثابت.
-  3. **فكرة ومكان وصراع وهدف أخلاقي جديد تمامًا**.
-- ابدأ من episode_number = 1.
+  3. **سلسلة جديدة من 3 أو 4 حلقات** (episode_number = 1) مستوحاة من أسباب زيادة المشاهدات لدى المنافسين مع الحفاظ على القواعد الست الثابتة.
 """
 
     prompt = f"""
-أنت المخرج والكاتب الذكي لقناة يوتيوب شورتس مصرية اسمها "دماغ تانية".
+أنت المخرج والكاتب الذكي ومحلل البيانات لقناة يوتيوب شورتس مصرية اسمها "دماغ تانية".
 أنتج خطة الفيديو القادم بصيغة JSON فقط بدون أي نص خارج JSON.
 
 {mode_instruction}
+
+القواعد الذهبية الست الثابتة (ممنوع كسرها في أي حلقة أو سلسلة):
+{json.dumps(CORE_VIRAL_RULES, ensure_ascii=False, indent=2)}
+
+قاعدة التحليل والتطوير الذاتي:
+- افحص عناوين المنافسين الأعلى مشاهدة وأداء قناة "دماغ تانية"، واستنتج **أسباب زيادة المشاهدات** (مثل: نوع الصراع، عنصر الفضول، الإغراء المالي، أو القفلة).
+- عدّل في (فكرة العالم/الجمادات، نوع الاختبار، وسرعة الإيقاع) لتضاعف المشاهدات في هذه الحلقة، واكتب ما استنتجته في حقل "viral_insight".
 
 بيانات القناة الحالية:
 {json.dumps(analytics, ensure_ascii=False)}
@@ -201,26 +219,26 @@ def main():
 عناوين رائجة لدى المنافسين:
 {json.dumps(competitors, ensure_ascii=False)}
 
-سجل الحلقات السابقة (لتجنب تكرار الأفكار أو الشخصيات القديمة):
-{json.dumps(state.get("history", []), ensure_ascii=False)}
+ملاحظات التعلم السابقة:
+{json.dumps(state.get("learned_insights", [])[-5:], ensure_ascii=False)}
 
-القواعد الدرامية الصارمة (الخلطة الفيروسية):
-1. ممنوع البداية الهادئة أو عبارات مثل "تخيل لو...".
-2. التزم بترتيب الـ 5 مشاهد التالي بالضبط:
-   - المشهد 1 (Hook صادم من أول ثانيتين): سر مخفي أو اختبار ولاء أو مفاجأة بصرية قوية (مثل بطاقة VIP أو عرض سري أو خيانة ظاهرة).
-   - المشهد 2 (أزمة وتضحية): مشكلة ملموسة وتضحية حقيقية من الصديق الوفي.
-   - المشهد 3 (إهانة ودخول الشرير): الشرير يقلل من قيمة البطل ويعرض بديلًا أفخم.
-   - المشهد 4 (إغراء مالي ضخم ورفض قاطع): عرض برقم فلكي أو مصلحة ضخمة ← رفض مؤثر بكرامة.
-   - المشهد 5 (Cliffhanger): لحظة كشف حقيقة أو هوية سرية وتوقف مفاجئ يدعو لمتابعة الجزء القادم.
-3. الأسلوب: عامية مصرية سريعة ومشحونة عاطفيًا تناسب Shorts مدته 45-60 ثانية.
-4. في كل مشهد، اجعل video_prompt_en باللغة الإنجليزية فقط (9:16 vertical 3D Pixar style)، وانقل فيه الوصف البصري الإنجليزي الثابت للشخصيات الظاهرة في المشهد بدون كتابة أي حروف عربية داخله.
+سجل الحلقات السابقة (لتجنب التكرار):
+{json.dumps(state.get("history", [])[-10:], ensure_ascii=False)}
+
+الأسلوب المطلوب للمشاهد (5 مشاهد سريعة مدة Shorts حوالي 45-60 ثانية):
+- المشهد 1 (hook): صدمة أو أزمة بصرية أو اعتراف باختبار من أول ثانيتين.
+- المشهد 2 (escalation): تنمر/أزمة/تضحية من الطرف الوفي.
+- المشهد 3 (temptation): إهانة ودخول الطرف المتعالي بعرض مالي ضخم أو بديل فاخر.
+- المشهد 4 (choice_or_twist): لحظة التوتر والرفض بكرامة أو كشف جزء من السر.
+- المشهد 5 (cliffhanger): قفلة معلقة عند ذروة الفضول قبل الكشف النهائي مع دعوة للجزء القادم.
 
 أعد JSON بالهيكل التالي بالضبط:
 {{
   "series_title": "اسم السلسلة",
   "moral_goal": "الهدف أو الرسالة الأخلاقية للقصة",
+  "viral_insight": "السبب المستنتج من تحليل المنافسين لزيادة المشاهدات وكيف طُبّق في هذه الحلقة",
   "episode_number": 1,
-  "total_episodes": 2,
+  "total_episodes": 3,
   "characters": [
     {{
       "name": "اسم الشخصية بالعربي",
@@ -228,8 +246,9 @@ def main():
       "visual_description_en": "fixed 3D Pixar-style character description in English"
     }}
   ],
-  "youtube_title": "عنوان صادم ومشوق أقل من 70 حرف #shorts",
-  "youtube_description": "وصف قصير مشوق يلمّح للسر",
+  "cliffhanger_summary": "ملخص القفلة التي ستبدأ منها الحلقة القادمة مباشرة",
+  "youtube_title": "عنوان صادم ومشوق أقل من 70 حرف | الجزء 1 #shorts",
+  "youtube_description": "وصف قصير مشوق يلمّح للسر ويدعو للمتابعة",
   "hashtags": ["#shorts", "#قصص", "#دماغ_تانية", "#اختبار_الوفاء"],
   "tags": ["قصص مصرية", "انيميشن", "shorts", "اختبار الوفاء"],
   "thumbnail_prompt_en": "vertical 9:16 high contrast 3D Pixar style dramatic thumbnail using exact fixed character descriptions, shocked expressions, glowing dramatic lighting",
@@ -248,7 +267,6 @@ def main():
     plan = call_gemini(prompt)
     plan["generated_at"] = datetime.now(timezone.utc).isoformat()
 
-    # ضمان ثبات الشخصيات في منتصف السلسلة، وحفظ الشخصيات الجديدة في بداية سلسلة جديدة
     if is_continuing:
         plan["characters"] = state["characters"]
         plan["series_title"] = state["current_series"]
@@ -259,7 +277,13 @@ def main():
     state["current_series"] = plan["series_title"]
     state["episode_number"] = plan["episode_number"]
     state["total_episodes"] = plan["total_episodes"]
+    state["last_cliffhanger"] = plan.get("cliffhanger_summary", "")
     state["characters"] = plan["characters"]
+    if plan.get("viral_insight"):
+        state.setdefault("learned_insights", []).append({
+            "date": plan["generated_at"],
+            "insight": plan["viral_insight"]
+        })
     state["history"].append({
         "date": plan["generated_at"],
         "series": plan["series_title"],

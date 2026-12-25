@@ -126,9 +126,10 @@ def save_state(state):
 
 
 def call_gemini(prompt):
+def call_gemini(prompt):
     models = [
-        "gemini-3.8-flash",
         "gemini-3.5-flash-lite",
+        "gemini-3.8-flash",
         "gemini-3.5-flash",
         "gemini-3.0-flash",
     ]
@@ -148,14 +149,13 @@ def call_gemini(prompt):
             method="POST"
         )
         try:
-            with urllib.request.urlopen(req, timeout=60) as resp:
+            with urllib.request.urlopen(req, timeout=120) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
                 text = data["candidates"][0]["content"]["parts"][0]["text"]
                 print(f"✅ Used Gemini model: {model}")
                 return json.loads(text)
-        except urllib.error.HTTPError as e:
-            err_body = e.read().decode("utf-8", errors="ignore")
-            print(f"⚠️ Model {model} failed ({e.code}): {err_body}")
+        except Exception as e:
+            print(f"⚠️ Model {model} failed: {e}")
             last_error = e
             continue
 

@@ -94,6 +94,10 @@ def generate_with_account(prompt: str, account_label: str, state_json: str):
                 page.get_by_text("Approve", exact=True)
             ).first
 
+            retry_btn = page.get_by_text("إعادة المحاولة").or_(
+                page.get_by_text("Retry", exact=True)
+            ).first
+
             videos_tab = page.locator("button[aria-label='الفيديوهات'], button:has-text('videocam')").first
             approved = False
             deadline = time.time() + 480
@@ -102,6 +106,16 @@ def generate_with_account(prompt: str, account_label: str, state_json: str):
                 if captured_video["saved"]:
                     print(f"[{account_label}] Done! Video already captured.")
                     return
+
+                # 0. لو Google Flow طلع خطأ مؤقت وظهر زرار "إعادة المحاولة"
+                if retry_btn.is_visible():
+                    print(f"[{account_label}] Temporary error detected! Clicking Retry...")
+                    try:
+                        retry_btn.click(force=True, timeout=5000)
+                        page.wait_for_timeout(5000)
+                    except Exception:
+                        pass
+                    continue
 
                 # 1. الضغط على موافقة مرة واحدة فقط
                 if not approved and approve_btn.is_visible():

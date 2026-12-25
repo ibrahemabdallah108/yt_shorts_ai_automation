@@ -126,7 +126,6 @@ def save_state(state):
 
 
 def call_gemini(prompt):
-def call_gemini(prompt):
     models = [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash",
@@ -193,7 +192,7 @@ def main():
 {json.dumps(STARTER_CHARACTERS, ensure_ascii=False)}
 """
     else:
-        mode_instruction = f"""
+        mode_instruction = """
 الحالة: سلسلة جديدة كليًا بشخصيات وعالم جديد تمامًا!
 - انتهت السلسلة السابقة، لذلك يجب ابتكار:
   1. **شخصيات 3D Pixar جديدة تمامًا** (جمادات/أطعمة/أدوات بملامح بشرية، مثل: علبة نودلز، كيس سكويشي، شبشب، ساعة، إلخ) لم تُستخدم من قبل في history.

@@ -1,7 +1,8 @@
 {
   "series_title": "أسرار الكنكة العجيبة",
-  "moral_goal": "الكرامة وحماية الأمانة لا تُقدر بكنوز الدنيا",
-  "episode_number": 2,
+  "moral_goal": "الكرامة وحماية الأمانة لا تُقدر بكنوز الدنيا والسر الحقيقي يظهر في النهاية",
+  "viral_insight": "استناداً لنجاح الحلقات السابقة وزيادة فضول المشاهدين حول سر الكنكة العجيبة، تم التركيز في الحلقة الأخيرة على ذروة المواجهة المباشرة ورفض الإغراء الخيالي، مع استخدام قفلة معلقة قوية جداً تفرض على المشاهد التفاعل الفوري في التعليقات.",
+  "episode_number": 3,
   "total_episodes": 3,
   "characters": [
     {
@@ -9,61 +10,59 @@
       "visual_description_en": "A 3D Pixar-style elderly Egyptian man with a warm smile, gray mustache, wearing a traditional brown galabiya and a white turban, expressive eyes."
     }
   ],
-  "youtube_title": "رفض 10 مليون عشان سر الكنكة! الصدمة في الآخر ☕😱 #shorts",
-  "youtube_description": "المعلم برعي دخل يهد قهوة عم صابر وعرض ملايين عشان ياخد الكنكة العجيبة.. لكن المفاجأة كشفت سر خطير من سنين!",
+  "cliffhanger_summary": "لحظة فتح الكنكة العجيبة وسط ذهول الجميع والسر الأخير الذي سيغير كل شيء",
+  "youtube_title": "الكنكة العجيبة اتفتحت والسر صدم الكل! ☕🔥 #shorts",
+  "youtube_description": "النهاية التي ينتظرها الجميع! عم صابر يرفض الملايين ويفتح الكنكة العجيبة شاهد الصدمة بنفسك.",
   "hashtags": [
     "#shorts",
-    "#دماغ_تانية",
     "#قصص",
-    "#أسرار_الكنكة_العجيبة",
-    "#كرامة"
+    "#دماغ_تانية",
+    "#اختبار_الوفاء"
   ],
   "tags": [
     "قصص مصرية",
-    "انيميشن 3D",
+    "انيميشن",
     "shorts",
-    "دماغ تانية",
-    "أسرار الكنكة",
-    "حكايات شعبية"
+    "اختبار الوفاء"
   ],
-  "thumbnail_prompt_en": "Vertical 9:16 high contrast 3D Pixar style dramatic thumbnail, A 3D Pixar-style elderly Egyptian man with a warm smile, gray mustache, wearing a traditional brown galabiya and a white turban, expressive eyes, staring in shock as glowing blue flames rise from a vintage copper cezve, while A 3D Pixar-style arrogant Egyptian businessman in a sharp navy blue tailored suit, slicked-back black hair, thin trimmed beard slams an open briefcase full of cash on a wooden cafe table, cinematic lighting, ultra-detailed.",
-  "thumbnail_text_ar": "الملايين اترفضت!",
+  "thumbnail_prompt_en": "vertical 9:16 high contrast 3D Pixar style dramatic thumbnail using exact fixed character descriptions, A 3D Pixar-style elderly Egyptian man with a warm smile, gray mustache, wearing a traditional brown galabiya and a white turban, expressive eyes, shocked expressions, glowing dramatic lighting",
+  "thumbnail_text_ar": "السر اتكشف!",
   "scenes": [
     {
       "scene_number": 1,
       "beat": "hook",
-      "duration_sec": 9,
-      "narration_ar": "الكنكة فارت بنار زرقا ورسمت في الهوا وش غدار.. الباب اترزع ودخل كابوس عم صابر!",
-      "video_prompt_en": "Vertical 9:16 3D Pixar-style animation, inside a rustic cozy Egyptian alley cafe, A 3D Pixar-style elderly Egyptian man with a warm smile, gray mustache, wearing a traditional brown galabiya and a white turban, expressive eyes gasping in terror as glowing blue mystical smoke rises from an ornate copper cezve, the cafe wooden doors violently kick open with dramatic backlighting, cinematic tension."
+      "duration_sec": 10,
+      "narration_ar": "خلاص اللحظة جهت.. الكنكة هتتفتح قدام الكل!",
+      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, dramatic lighting, A 3D Pixar-style elderly Egyptian man with a warm smile, gray mustache, wearing a traditional brown galabiya and a white turban, expressive eyes, holding a glowing old coffee pot, NO Arabic text"
     },
     {
       "scene_number": 2,
-      "beat": "crisis_sacrifice",
+      "beat": "escalation",
       "duration_sec": 10,
-      "narration_ar": "إنذار طرد في خلال 24 ساعة لهد القهوة، وعم صابر حاضن الكنكة بروح شقا سنينه!",
-      "video_prompt_en": "Vertical 9:16 3D Pixar-style animation, close-up of an official red eviction paper stamped with urgency, A 3D Pixar-style elderly Egyptian man with a warm smile, gray mustache, wearing a traditional brown galabiya and a white turban, expressive eyes clutching the antique brass cezve tightly against his chest, tears welling up in his determined eyes."
+      "narration_ar": "مهما عرضوا فلوس، الأمانة مش للبيع يا هوانم!",
+      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, dramatic lighting, A 3D Pixar-style elderly Egyptian man with a warm smile, gray mustache, wearing a traditional brown galabiya and a white turban, expressive eyes, looking determined and strong, NO Arabic text"
     },
     {
       "scene_number": 3,
-      "beat": "villain_entrance",
+      "beat": "temptation",
       "duration_sec": 10,
-      "narration_ar": "دخل برعي بكبرياء وداس على فنجان القهوة برجله: 'الخرابة دي هتتهد وهتبوس إيدي على المليم!'",
-      "video_prompt_en": "Vertical 9:16 3D Pixar-style animation, A 3D Pixar-style arrogant Egyptian businessman in a sharp navy blue tailored suit, slicked-back black hair, thin trimmed beard, holding a gold cane, cunning smirk stepping inside, deliberately crushing a clay coffee cup under his shiny leather shoes, sneering down arrogantly at the old cafe."
+      "narration_ar": "آخر كلام.. تبيع السر وتعيش ملك؟",
+      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, dramatic lighting, A 3D Pixar-style elderly Egyptian man with a warm smile, gray mustache, wearing a traditional brown galabiya and a white turban, expressive eyes, refusing with a confident wave of his hand, NO Arabic text"
     },
     {
       "scene_number": 4,
-      "beat": "temptation_rejection",
-      "duration_sec": 11,
-      "narration_ar": "شنطة فيها 10 مليون جنيه اتفتحت ع الطربيزة! وصابر زقها بكرامة: 'عزة نفسي متتباعش بمال قارون!'",
-      "video_prompt_en": "Vertical 9:16 3D Pixar-style animation, a metallic briefcase bursting open revealing stacks of Egyptian cash on the wooden cafe table, A 3D Pixar-style elderly Egyptian man with a warm smile, gray mustache, wearing a traditional brown galabiya and a white turban, expressive eyes pushing the briefcase away with dignified anger, standing proud and unyielding."
+      "beat": "choice_or_twist",
+      "duration_sec": 10,
+      "narration_ar": "بسم الله.. فتحنا الكنكة وطلع جواها...",
+      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, dramatic lighting, A 3D Pixar-style elderly Egyptian man with a warm smile, gray mustache, wearing a traditional brown galabiya and a white turban, expressive eyes, opening the coffee pot with bright magical light emerging, NO Arabic text"
     },
     {
       "scene_number": 5,
       "beat": "cliffhanger",
       "duration_sec": 10,
-      "narration_ar": "برعي ضحك بشر وطلع مفتاح دهب: 'أنت مفكرها صدفة يا صابر؟ الكنكة دي كانت دم أبويا.. وأنت سرقتها!'",
-      "video_prompt_en": "Vertical 9:16 3D Pixar-style animation, intense split-focus close-up, A 3D Pixar-style arrogant Egyptian businessman in a sharp navy blue tailored suit, slicked-back black hair, thin trimmed beard holding up an ancient glowing golden key with a wicked grin, while A 3D Pixar-style elderly Egyptian man with a warm smile, gray mustache, wearing a traditional brown galabiya and a white turban, expressive eyes freezes in utter petrified shock, sudden blackout on glowing eyes."
+      "narration_ar": "يا نهار أسود.. هو ده اللي كان جوة؟! اكتبوا في الكومنتات إيه اللي حصل!",
+      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, dramatic lighting, A 3D Pixar-style elderly Egyptian man with a warm smile, gray mustache, wearing a traditional brown galabiya and a white turban, expressive eyes, showing extreme shock looking inside the bright glowing pot, NO Arabic text"
     }
   ],
-  "generated_at": "2026-12-23T23:10:09.851691+00:00"
+  "generated_at": "2026-12-25T20:23:58.986088+00:00"
 }

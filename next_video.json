@@ -1,18 +1,29 @@
 {
-  "series_title": "أسرار الكنكة العجيبة",
-  "moral_goal": "الكرامة وحماية الأمانة لا تُقدر بكنوز الدنيا والسر الحقيقي يظهر في النهاية",
-  "viral_insight": "استناداً لنجاح الحلقات السابقة وزيادة فضول المشاهدين حول سر الكنكة العجيبة، تم التركيز في الحلقة الأخيرة على ذروة المواجهة المباشرة ورفض الإغراء الخيالي، مع استخدام قفلة معلقة قوية جداً تفرض على المشاهد التفاعل الفوري في التعليقات.",
-  "episode_number": 3,
+  "series_title": "أسرار كيس السكويشي",
+  "moral_goal": "القيمة الحقيقية تكمن في الجوهر والقلب الصافي وليست في المظهر اللامع",
+  "viral_insight": "استناداً لتحليل رغبة المشاهد في الفضول السريع والصراع بين المتواضع والغرور، تم اختيار شخصية كيس سكويشي مهمل يمتلك سراً لامعاً، مع تصعيد الإهانة من قبل زجاجة عطر متكبرة، لضمان أعلى معدل احتفاظ بالجمهور وبناء توتر يفرض كتابة التعليقات في النهاية.",
+  "episode_number": 1,
   "total_episodes": 3,
   "characters": [
     {
-      "name": "عم صابر",
-      "visual_description_en": "A 3D Pixar-style elderly Egyptian man with a warm smile, gray mustache, wearing a traditional brown galabiya and a white turban, expressive eyes."
+      "name": "فطوطة السكويشي",
+      "role": "البطل المظلوم والمختلف",
+      "visual_description_en": "3D Pixar style squishy toy bag, slightly faded pastel pink colors, cute big expressive worried human eyes, soft squishy texture, small arms and legs, standing on a messy wooden desk"
+    },
+    {
+      "name": "موكا الأوتوماتيك",
+      "role": "الصديق الوفي",
+      "visual_description_en": "3D Pixar style small mechanical toy robot, made of recycled shiny tin and plastic gears, glowing blue LED eyes, loyal and brave posture, standing right beside the squishy bag"
+    },
+    {
+      "name": "البرنس ريكو",
+      "role": "الطرف المتعالي الغني",
+      "visual_description_en": "3D Pixar style luxury glass perfume bottle, golden sparkly cap, arrogant facial expression printed on the glass, sleek crystal body reflecting dramatic studio lights, standing proudly"
     }
   ],
-  "cliffhanger_summary": "لحظة فتح الكنكة العجيبة وسط ذهول الجميع والسر الأخير الذي سيغير كل شيء",
-  "youtube_title": "الكنكة العجيبة اتفتحت والسر صدم الكل! ☕🔥 #shorts",
-  "youtube_description": "النهاية التي ينتظرها الجميع! عم صابر يرفض الملايين ويفتح الكنكة العجيبة شاهد الصدمة بنفسك.",
+  "cliffhanger_summary": "رفض كيس السكويشي عرض زجاجة العطر وتراجع للوراء ليبدأ سحره الخفي في التوهج قبل أن ينفتح الغطاء.",
+  "youtube_title": "سر كيس السكويشي الملعون الصدمة وجعت قلبي! 🧸😱 #shorts",
+  "youtube_description": "لما الغرور يتحدى البساطة، السر الصادم يظهر! تفتكروا إيه اللي جوه الكيس؟ شارك برأيك واستنى الجزء الثاني!",
   "hashtags": [
     "#shorts",
     "#قصص",
@@ -25,44 +36,44 @@
     "shorts",
     "اختبار الوفاء"
   ],
-  "thumbnail_prompt_en": "vertical 9:16 high contrast 3D Pixar style dramatic thumbnail using exact fixed character descriptions, A 3D Pixar-style elderly Egyptian man with a warm smile, gray mustache, wearing a traditional brown galabiya and a white turban, expressive eyes, shocked expressions, glowing dramatic lighting",
-  "thumbnail_text_ar": "السر اتكشف!",
+  "thumbnail_prompt_en": "vertical 9:16 high contrast 3D Pixar style dramatic thumbnail using exact fixed character descriptions of a faded pink squishy bag and a luxury perfume bottle, shocked expressions, glowing dramatic lighting",
+  "thumbnail_text_ar": "اتحداك تكمل!",
   "scenes": [
     {
       "scene_number": 1,
       "beat": "hook",
-      "duration_sec": 10,
-      "narration_ar": "خلاص اللحظة جهت.. الكنكة هتتفتح قدام الكل!",
-      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, dramatic lighting, A 3D Pixar-style elderly Egyptian man with a warm smile, gray mustache, wearing a traditional brown galabiya and a white turban, expressive eyes, holding a glowing old coffee pot, NO Arabic text"
+      "duration_sec": 8,
+      "narration_ar": "قالوا عليا قديم ومليش قيمة.. بس ما يعرفوش السر!",
+      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, dramatic lighting, faded pink squishy bag with worried big eyes looking directly at the camera, messy wooden desk background, NO Arabic text"
     },
     {
       "scene_number": 2,
       "beat": "escalation",
-      "duration_sec": 10,
-      "narration_ar": "مهما عرضوا فلوس، الأمانة مش للبيع يا هوانم!",
-      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, dramatic lighting, A 3D Pixar-style elderly Egyptian man with a warm smile, gray mustache, wearing a traditional brown galabiya and a white turban, expressive eyes, looking determined and strong, NO Arabic text"
+      "duration_sec": 12,
+      "narration_ar": "مكانك في الزبالة يا أبو شكل غريب!",
+      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, luxury glass perfume bottle with golden cap pointing arrogantly down at the squishy bag, small robot friend stepping in front to protect the bag with glowing blue eyes, NO Arabic text"
     },
     {
       "scene_number": 3,
       "beat": "temptation",
-      "duration_sec": 10,
-      "narration_ar": "آخر كلام.. تبيع السر وتعيش ملك؟",
-      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, dramatic lighting, A 3D Pixar-style elderly Egyptian man with a warm smile, gray mustache, wearing a traditional brown galabiya and a white turban, expressive eyes, refusing with a confident wave of his hand, NO Arabic text"
+      "duration_sec": 12,
+      "narration_ar": "خد مليون دهب واختفي من هنا حالاً!",
+      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, glowing gold coins dropping in front of the faded pink squishy bag, the perfume bottle laughing arrogantly with a shiny reflection, NO Arabic text"
     },
     {
       "scene_number": 4,
       "beat": "choice_or_twist",
       "duration_sec": 10,
-      "narration_ar": "بسم الله.. فتحنا الكنكة وطلع جواها...",
-      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, dramatic lighting, A 3D Pixar-style elderly Egyptian man with a warm smile, gray mustache, wearing a traditional brown galabiya and a white turban, expressive eyes, opening the coffee pot with bright magical light emerging, NO Arabic text"
+      "narration_ar": "فلوسك دي تبلها وتشرب مويتها.. كرامتي بالدنيا!",
+      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, squishy bag stepping back with determined angry eyes, the loyal robot gear friend nodding supportively, dramatic shadow effect, NO Arabic text"
     },
     {
       "scene_number": 5,
       "beat": "cliffhanger",
-      "duration_sec": 10,
-      "narration_ar": "يا نهار أسود.. هو ده اللي كان جوة؟! اكتبوا في الكومنتات إيه اللي حصل!",
-      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, dramatic lighting, A 3D Pixar-style elderly Egyptian man with a warm smile, gray mustache, wearing a traditional brown galabiya and a white turban, expressive eyes, showing extreme shock looking inside the bright glowing pot, NO Arabic text"
+      "duration_sec": 8,
+      "narration_ar": "وفجأة الكيس بدأ ينور بغريب! اكتبوا في الكومنتات إيه اللي جوه واكتب الجزء الثاني!",
+      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, intense glowing magical light bursting from the seams of the faded pink squishy bag, characters covering their eyes in absolute shock, NO Arabic text"
     }
   ],
-  "generated_at": "2026-12-25T20:23:58.986088+00:00"
+  "generated_at": "2026-12-25T21:12:51.272415+00:00"
 }

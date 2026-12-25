@@ -114,8 +114,11 @@ def generate_with_account(prompt: str, account_label: str, state_json: str):
                         videos_tab.click()
                     continue
 
-                # 2. بعد الموافقة: نحاول الضغط على بطاقة الفيديو المصغّرة عشان يفتح المشغّل ويتحمل
+                # 2. بعد الموافقة: نقفل أي قائمة مفتوحة بـ Escape ثم نضغط على بطاقة الفيديو المصغّرة
                 if approved:
+                    page.keyboard.press("Escape")
+                    page.wait_for_timeout(1000)
+
                     play_card = page.locator("img").first
                     if play_card.is_visible():
                         try:

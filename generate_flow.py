@@ -99,6 +99,7 @@ def generate_with_account(prompt: str, account_label: str, state_json: str):
 
             while time.time() < deadline:
                 if captured_video["saved"]:
+                    print(f"[{account_label}] Done! Video already captured.")
                     return
 
                 # 1. الضغط على موافقة مرة واحدة فقط
@@ -114,10 +115,12 @@ def generate_with_account(prompt: str, account_label: str, state_json: str):
                         videos_tab.click()
                     continue
 
-                # 2. بعد الموافقة: نقفل القائمة الجانبية بالضغط على X أو Escape
+                # 2. بعد الموافقة: نقفل القائمة الجانبية ونضغط على بطاقة الفيديو الكبيرة
                 if approved:
                     try:
-                        close_btn = page.locator("button[aria-label*='إغلاق' i], button[aria-label*='Close' i], button:has-text('close')").first
+                        close_btn = page.locator(
+                            "button[aria-label*='إغلاق' i], button[aria-label*='Close' i], button:has-text('close')"
+                        ).first
                         if close_btn.is_visible():
                             close_btn.click(force=True, timeout=2000)
                         else:
@@ -125,7 +128,6 @@ def generate_with_account(prompt: str, account_label: str, state_json: str):
                     except Exception:
                         pass
 
-                    # ندور على أكبر صورة في الصفحة (بطاقة الفيديو تحت "اليوم") مش صورة البروفايل الصغيرة
                     clicked_card = page.evaluate("""() => {
                         const imgs = Array.from(document.querySelectorAll('img'));
                         const cards = imgs.filter(img => {
@@ -142,17 +144,9 @@ def generate_with_account(prompt: str, account_label: str, state_json: str):
                         print(f"[{account_label}] Clicked generated video card!")
                         page.wait_for_timeout(4000)
 
-                    # لو ظهر زر تحميل جوه المشغّل
-                    dl = page.locator(
-                        "button[aria-label*='تحميل' i], button[aria-label*='Download' i], "
-                        "button:has-text('تحميل'), button:has-text('Download')"
-                    ).first
-                    if dl.is_visible():
-                        print(f"[{account_label}] Download button found! Downloading...")
-                        with page.expect_download() as download_info:
-                            dl.click()
-                        download_info.value.save_as(OUTPUT_VIDEO)
-                        print(f"[{account_label}] Video saved to {OUTPUT_VIDEO}")
+                    # لو صائد الشبكة لقط الفيديو بعد فتح البطاقة نرجع فورًا
+                    if captured_video["saved"]:
+                        print(f"[{account_label}] Done! Video captured right after opening card.")
                         return
 
                     # لو ظهر عنصر <video>
@@ -163,7 +157,31 @@ def generate_with_account(prompt: str, account_label: str, state_json: str):
                             if resp.ok and len(resp.body()) > 50_000:
                                 with open(OUTPUT_VIDEO, "wb") as f:
                                     f.write(resp.body())
+                                captured_video["saved"] = True
                                 print(f"[{account_label}] Video saved from <video> src to {OUTPUT_VIDEO}")
+                                return
+
+                    # لو ظهر زر تحميل: نضغط عليه ثم نختار جودة 720p من القائمة المنسدلة
+                    dl = page.locator(
+                        "button[aria-label*='تحميل' i], button[aria-label*='Download' i], "
+                        "button:has-text('تحميل'), button:has-text('Download')"
+                    ).first
+                    if dl.is_visible() and not captured_video["saved"]:
+                        print(f"[{account_label}] Download button found! Opening quality menu...")
+                        try:
+                            dl.click(force=True, timeout=5000)
+                            page.wait_for_timeout(1500)
+                            q720 = page.get_by_text("720p").first
+                            if q720.is_visible():
+                                with page.expect_download(timeout=30000) as download_info:
+                                    q720.click(force=True)
+                                download_info.value.save_as(OUTPUT_VIDEO)
+                                captured_video["saved"] = True
+                                print(f"[{account_label}] Video downloaded (720p) to {OUTPUT_VIDEO}")
+                                return
+                        except Exception as dl_err:
+                            print(f"[{account_label}] Download menu warning: {dl_err}")
+                            if captured_video["saved"]:
                                 return
 
                 page.wait_for_timeout(5000)
@@ -171,6 +189,9 @@ def generate_with_account(prompt: str, account_label: str, state_json: str):
             raise TimeoutError(f"[{account_label}] Video was generated but could not be downloaded.")
 
         except Exception as e:
+            if captured_video["saved"]:
+                print(f"[{account_label}] Ignoring error because video was already saved: {e}")
+                return
             page.screenshot(path="debug_screenshot.png", full_page=True)
             raise e
         finally:

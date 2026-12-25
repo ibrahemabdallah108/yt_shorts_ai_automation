@@ -114,19 +114,35 @@ def generate_with_account(prompt: str, account_label: str, state_json: str):
                         videos_tab.click()
                     continue
 
-                # 2. بعد الموافقة: نقفل أي قائمة مفتوحة بـ Escape ثم نضغط على بطاقة الفيديو المصغّرة
+                # 2. بعد الموافقة: نقفل القائمة الجانبية بالضغط على X أو Escape
                 if approved:
-                    page.keyboard.press("Escape")
-                    page.wait_for_timeout(1000)
+                    try:
+                        close_btn = page.locator("button[aria-label*='إغلاق' i], button[aria-label*='Close' i], button:has-text('close')").first
+                        if close_btn.is_visible():
+                            close_btn.click(force=True, timeout=2000)
+                        else:
+                            page.keyboard.press("Escape")
+                    except Exception:
+                        pass
 
-                    play_card = page.locator("img").first
-                    if play_card.is_visible():
-                        try:
-                            play_card.click(force=True)
-                            page.wait_for_timeout(4000)
-                        except Exception:
-                            pass
+                    # ندور على أكبر صورة في الصفحة (بطاقة الفيديو تحت "اليوم") مش صورة البروفايل الصغيرة
+                    clicked_card = page.evaluate("""() => {
+                        const imgs = Array.from(document.querySelectorAll('img'));
+                        const cards = imgs.filter(img => {
+                            const r = img.getBoundingClientRect();
+                            return r.width > 90 && r.height > 120;
+                        });
+                        if (cards.length > 0) {
+                            cards[0].click();
+                            return true;
+                        }
+                        return false;
+                    }""")
+                    if clicked_card:
+                        print(f"[{account_label}] Clicked generated video card!")
+                        page.wait_for_timeout(4000)
 
+                    # لو ظهر زر تحميل جوه المشغّل
                     dl = page.locator(
                         "button[aria-label*='تحميل' i], button[aria-label*='Download' i], "
                         "button:has-text('تحميل'), button:has-text('Download')"
@@ -139,6 +155,7 @@ def generate_with_account(prompt: str, account_label: str, state_json: str):
                         print(f"[{account_label}] Video saved to {OUTPUT_VIDEO}")
                         return
 
+                    # لو ظهر عنصر <video>
                     if page.locator("video").count() > 0:
                         src = page.locator("video").first.get_attribute("src")
                         if src and src.startswith("http"):

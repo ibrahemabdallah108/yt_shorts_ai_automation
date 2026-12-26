@@ -13,14 +13,19 @@ PENDING_FILE = "pending_scenes.json"
 
 def get_accounts():
     accounts = []
-    primary = os.environ.get("FLOW_STORAGE_STATE", "").strip()
-    backup = os.environ.get("FLOW_STORAGE_STATE_2", "").strip()
-    if primary:
-        accounts.append(("primary", primary))
-    if backup:
-        accounts.append(("backup", backup))
+    secret_names = [
+        ("account_1", "FLOW_STORAGE_STATE"),
+        ("account_2", "FLOW_STORAGE_STATE_2"),
+        ("account_3", "FLOW_STORAGE_STATE_3"),
+        ("account_4", "FLOW_STORAGE_STATE_4"),
+        ("account_5", "FLOW_STORAGE_STATE_5"),
+    ]
+    for label, env_name in secret_names:
+        val = os.environ.get(env_name, "").strip()
+        if val:
+            accounts.append((label, val))
     if not accounts:
-        raise ValueError("Missing FLOW_STORAGE_STATE and FLOW_STORAGE_STATE_2 secrets")
+        raise ValueError("Missing FLOW_STORAGE_STATE secrets")
     return accounts
 
 

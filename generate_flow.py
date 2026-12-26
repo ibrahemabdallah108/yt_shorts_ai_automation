@@ -2,10 +2,12 @@ import os
 import sys
 import json
 import time
+import shutil
 from playwright.sync_api import sync_playwright
 
 STORAGE_PATH = "storage_state.json"
 OUTPUT_VIDEO = "output.mp4"
+CLIPS_DIR = "clips"
 
 
 def get_accounts():
@@ -25,7 +27,7 @@ def is_valid_mp4(body: bytes) -> bool:
     return len(body) > 200_000 and b"ftyp" in body[:64] and b"moov" in body
 
 
-def generate_with_account(prompt: str, account_label: str, state_json: str):
+def generate_with_account(prompt: str, account_label: str, state_json: str, output_path: str):
     with open(STORAGE_PATH, "w", encoding="utf-8") as f:
         f.write(state_json)
 
@@ -61,10 +63,10 @@ def generate_with_account(prompt: str, account_label: str, state_json: str):
                     body = response.body()
                     # التحقق إن الملف فيديو MP4 كامل وصالح لـ FFmpeg وليس مقطعًا ناقصًا
                     if is_valid_mp4(body):
-                        with open(OUTPUT_VIDEO, "wb") as f:
+                        with open(output_path, "wb") as f:
                             f.write(body)
                         captured_video["saved"] = True
-                        print(f"[{account_label}] Valid MP4 intercepted & saved to {OUTPUT_VIDEO} ({len(body)} bytes)")
+                        print(f"[{account_label}] Valid MP4 intercepted & saved to {output_path} ({len(body)} bytes)")
                 except Exception as e:
                     print(f"[{account_label}] Intercept warning:", e)
 
@@ -180,10 +182,10 @@ def generate_with_account(prompt: str, account_label: str, state_json: str):
                         if src and src.startswith("http"):
                             resp = page.request.get(src)
                             if resp.ok and is_valid_mp4(resp.body()):
-                                with open(OUTPUT_VIDEO, "wb") as f:
+                                with open(output_path, "wb") as f:
                                     f.write(resp.body())
                                 captured_video["saved"] = True
-                                print(f"[{account_label}] Valid MP4 saved from <video> src to {OUTPUT_VIDEO}")
+                                print(f"[{account_label}] Valid MP4 saved from <video> src to {output_path}")
                                 return
 
                     dl = page.locator(
@@ -199,9 +201,9 @@ def generate_with_account(prompt: str, account_label: str, state_json: str):
                             if q720.is_visible():
                                 with page.expect_download(timeout=30000) as download_info:
                                     q720.click(force=True)
-                                download_info.value.save_as(OUTPUT_VIDEO)
+                                download_info.value.save_as(output_path)
                                 captured_video["saved"] = True
-                                print(f"[{account_label}] Video downloaded (720p) to {OUTPUT_VIDEO}")
+                                print(f"[{account_label}] Video downloaded (720p) to {output_path}")
                                 return
                         except Exception as dl_err:
                             print(f"[{account_label}] Download menu warning: {dl_err}")
@@ -222,35 +224,50 @@ def generate_with_account(prompt: str, account_label: str, state_json: str):
             browser.close()
 
 
-def generate_video(prompt: str):
+def generate_video(prompt: str, output_path: str = OUTPUT_VIDEO):
     accounts = get_accounts()
     last_error = None
 
     for label, state_json in accounts:
         try:
-            print(f"🔄 Trying Google Flow with '{label}' account...")
-            generate_with_account(prompt, label, state_json)
-            print(f"✅ Success using '{label}' account!")
+            print(f"🔄 Trying Google Flow with '{label}' account -> {output_path} ...")
+            generate_with_account(prompt, label, state_json, output_path)
+            print(f"✅ Success using '{label}' account! Saved to {output_path}")
             return
         except Exception as e:
             print(f"⚠️ '{label}' account failed: {e}")
             last_error = e
             continue
 
-    raise SystemExit(f"❌ All Google Flow accounts failed. Last error: {last_error}")
+    raise SystemExit(f"❌ All Google Flow accounts failed for {output_path}. Last error: {last_error}")
 
 
 if __name__ == "__main__":
-    prompt_to_use = ""
+    os.makedirs(CLIPS_DIR, exist_ok=True)
+    scenes = []
+
     if os.path.exists("next_video.json"):
         with open("next_video.json", "r", encoding="utf-8") as f:
             plan = json.load(f)
         scenes = plan.get("scenes", [])
         if scenes:
-            prompt_to_use = scenes[0].get("video_prompt_en", "").strip()
-            print(f"🎬 Loaded Scene 1 prompt from next_video.json: {plan.get('youtube_title', '')}")
+            print(f"🎬 Loaded {len(scenes)} scenes from next_video.json: {plan.get('youtube_title', '')}")
 
-    if not prompt_to_use:
+    if scenes:
+        for i, scene in enumerate(scenes, start=1):
+            prompt_to_use = scene.get("video_prompt_en", "").strip()
+            if not prompt_to_use:
+                print(f"⚠️ Scene {i} has empty video_prompt_en, skipping...")
+                continue
+            clip_path = os.path.join(CLIPS_DIR, f"scene_{i}.mp4")
+            print(f"\n▶️ Generating scene {i}/{len(scenes)} -> {clip_path}")
+            generate_video(prompt_to_use, clip_path)
+
+        # نسخ أول مشهد لـ output.mp4 لضمان التوافق مع أي خطوة أخرى
+        first_clip = os.path.join(CLIPS_DIR, "scene_1.mp4")
+        if os.path.exists(first_clip):
+            shutil.copyfile(first_clip, OUTPUT_VIDEO)
+        print(f"\n🎉 All {len(scenes)} scenes generated inside '{CLIPS_DIR}/'!")
+    else:
         prompt_to_use = sys.argv[1] if len(sys.argv) > 1 else "Generate a 9:16 vertical video: 3D Pixar style cute coffee cup talking happily in a warm cafe"
-
-    generate_video(prompt_to_use)
+        generate_video(prompt_to_use, OUTPUT_VIDEO)

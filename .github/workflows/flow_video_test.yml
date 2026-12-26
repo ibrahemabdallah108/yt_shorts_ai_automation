@@ -31,10 +31,13 @@ jobs:
           playwright install chromium
           playwright install-deps chromium
 
-      - name: Generate video with Google Flow (with Primary & Backup account)
+      - name: Generate video with Google Flow (5 accounts)
         env:
           FLOW_STORAGE_STATE: ${{ secrets.FLOW_STORAGE_STATE }}
           FLOW_STORAGE_STATE_2: ${{ secrets.FLOW_STORAGE_STATE_2 }}
+          FLOW_STORAGE_STATE_3: ${{ secrets.FLOW_STORAGE_STATE_3 }}
+          FLOW_STORAGE_STATE_4: ${{ secrets.FLOW_STORAGE_STATE_4 }}
+          FLOW_STORAGE_STATE_5: ${{ secrets.FLOW_STORAGE_STATE_5 }}
         run: |
           xvfb-run -a python generate_flow.py "Generate a 9:16 vertical video: ${{ github.event.inputs.prompt }}"
 

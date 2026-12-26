@@ -11,6 +11,8 @@ on:
 jobs:
   generate-video:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -44,10 +46,6 @@ jobs:
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           YOUTUBE_PRIVACY_STATUS: "unlisted"
         run: |
-          if [ -f "output.mp4" ]; then
-            mkdir -p clips
-            cp output.mp4 clips/scene_1.mp4
-          fi
           python merge_and_upload.py
 
       - name: Upload generated video as Artifact
@@ -66,3 +64,14 @@ jobs:
         with:
           name: debug-screenshot
           path: debug_screenshot.png
+
+      - name: Save pending scenes
+        if: always()
+        run: |
+          if [ -f pending_scenes.json ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add pending_scenes.json
+            git diff --cached --quiet || git commit -m "Save pending scenes"
+            git push
+          fi

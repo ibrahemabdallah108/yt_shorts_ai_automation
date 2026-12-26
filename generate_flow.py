@@ -21,6 +21,10 @@ def get_accounts():
     return accounts
 
 
+def is_valid_mp4(body: bytes) -> bool:
+    return len(body) > 200_000 and b"ftyp" in body[:64] and b"moov" in body
+
+
 def generate_with_account(prompt: str, account_label: str, state_json: str):
     with open(STORAGE_PATH, "w", encoding="utf-8") as f:
         f.write(state_json)
@@ -55,11 +59,12 @@ def generate_with_account(prompt: str, account_label: str, state_json: str):
             if "video/mp4" in ct or response.url.endswith(".mp4"):
                 try:
                     body = response.body()
-                    if len(body) > 50_000:
+                    # التحقق إن الملف فيديو MP4 كامل وصالح لـ FFmpeg وليس مقطعًا ناقصًا
+                    if is_valid_mp4(body):
                         with open(OUTPUT_VIDEO, "wb") as f:
                             f.write(body)
                         captured_video["saved"] = True
-                        print(f"[{account_label}] Video intercepted & saved to {OUTPUT_VIDEO} ({len(body)} bytes)")
+                        print(f"[{account_label}] Valid MP4 intercepted & saved to {OUTPUT_VIDEO} ({len(body)} bytes)")
                 except Exception as e:
                     print(f"[{account_label}] Intercept warning:", e)
 
@@ -174,11 +179,11 @@ def generate_with_account(prompt: str, account_label: str, state_json: str):
                         src = page.locator("video").first.get_attribute("src")
                         if src and src.startswith("http"):
                             resp = page.request.get(src)
-                            if resp.ok and len(resp.body()) > 50_000:
+                            if resp.ok and is_valid_mp4(resp.body()):
                                 with open(OUTPUT_VIDEO, "wb") as f:
                                     f.write(resp.body())
                                 captured_video["saved"] = True
-                                print(f"[{account_label}] Video saved from <video> src to {OUTPUT_VIDEO}")
+                                print(f"[{account_label}] Valid MP4 saved from <video> src to {OUTPUT_VIDEO}")
                                 return
 
                     dl = page.locator(

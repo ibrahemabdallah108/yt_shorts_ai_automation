@@ -8,6 +8,7 @@ from playwright.sync_api import sync_playwright
 STORAGE_PATH = "storage_state.json"
 OUTPUT_VIDEO = "output.mp4"
 CLIPS_DIR = "clips"
+PENDING_FILE = "pending_scenes.json"
 
 
 def get_accounts():
@@ -246,6 +247,20 @@ if __name__ == "__main__":
     os.makedirs(CLIPS_DIR, exist_ok=True)
     scenes = []
 
+    # 1. تحميل المشاهد المؤجلة من المرة اللي فاتت الأول
+    pending_scenes = []
+    if os.path.exists(PENDING_FILE):
+        try:
+            with open(PENDING_FILE, "r", encoding="utf-8") as f:
+                pending_scenes = json.load(f)
+            if not isinstance(pending_scenes, list):
+                pending_scenes = []
+        except Exception:
+            pending_scenes = []
+        if pending_scenes:
+            print(f"📌 Found {len(pending_scenes)} pending scene(s) from previous run!")
+
+    # 2. تحميل مشاهد الفيديو الحالي من next_video.json
     if os.path.exists("next_video.json"):
         with open("next_video.json", "r", encoding="utf-8") as f:
             plan = json.load(f)
@@ -253,21 +268,43 @@ if __name__ == "__main__":
         if scenes:
             print(f"🎬 Loaded {len(scenes)} scenes from next_video.json: {plan.get('youtube_title', '')}")
 
-    if scenes:
-        for i, scene in enumerate(scenes, start=1):
+    # دمج المؤجلة + الحالية
+    all_scenes = pending_scenes + scenes
+    new_pending = []
+    success_count = 0
+
+    if all_scenes:
+        for i, scene in enumerate(all_scenes, start=1):
             prompt_to_use = scene.get("video_prompt_en", "").strip()
             if not prompt_to_use:
                 print(f"⚠️ Scene {i} has empty video_prompt_en, skipping...")
                 continue
-            clip_path = os.path.join(CLIPS_DIR, f"scene_{i}.mp4")
-            print(f"\n▶️ Generating scene {i}/{len(scenes)} -> {clip_path}")
-            generate_video(prompt_to_use, clip_path)
 
-        # نسخ أول مشهد لـ output.mp4 لضمان التوافق مع أي خطوة أخرى
-        first_clip = os.path.join(CLIPS_DIR, "scene_1.mp4")
-        if os.path.exists(first_clip):
-            shutil.copyfile(first_clip, OUTPUT_VIDEO)
-        print(f"\n🎉 All {len(scenes)} scenes generated inside '{CLIPS_DIR}/'!")
+            clip_path = os.path.join(CLIPS_DIR, f"scene_{i}.mp4")
+            print(f"\n▶️ Generating scene {i}/{len(all_scenes)} -> {clip_path}")
+            try:
+                generate_video(prompt_to_use, clip_path)
+                success_count += 1
+            except SystemExit as e:
+                print(f"⚠️ Scene {i} failed, saving to {PENDING_FILE} for next video: {e}")
+                new_pending.append(scene)
+                continue
+
+        # حفظ المشاهد اللي فشلت للمرة الجاية
+        with open(PENDING_FILE, "w", encoding="utf-8") as f:
+            json.dump(new_pending, f, ensure_ascii=False, indent=2)
+        print(f"\n💾 Saved {len(new_pending)} failed scene(s) to {PENDING_FILE}.")
+
+        # نسخ أول مشهد ناجح لـ output.mp4 لضمان التوافق
+        for idx in range(1, len(all_scenes) + 1):
+            candidate = os.path.join(CLIPS_DIR, f"scene_{idx}.mp4")
+            if os.path.exists(candidate):
+                shutil.copyfile(candidate, OUTPUT_VIDEO)
+                break
+
+        if success_count == 0:
+            raise SystemExit("❌ No scenes were generated at all.")
+        print(f"\n🎉 Done! {success_count} scene(s) ready inside '{CLIPS_DIR}/'!")
     else:
         prompt_to_use = sys.argv[1] if len(sys.argv) > 1 else "Generate a 9:16 vertical video: 3D Pixar style cute coffee cup talking happily in a warm cafe"
         generate_video(prompt_to_use, OUTPUT_VIDEO)

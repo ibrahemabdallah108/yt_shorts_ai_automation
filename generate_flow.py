@@ -10,6 +10,63 @@ OUTPUT_VIDEO = "output.mp4"
 CLIPS_DIR = "clips"
 PENDING_FILE = "pending_scenes.json"
 
+CHARACTER_SHEET = {
+    "tariq": (
+        "Tariq: anthropomorphic rusty copper Egyptian coffee-pot head, "
+        "wearing an oil-stained brown workshop apron, warm expressive eyes"
+    ),
+    "salma": (
+        "Salma: anthropomorphic cute white ceramic coffee-cup head, "
+        "wearing a dark green knitted sweater and casual skirt, expressive eyes"
+    ),
+    "fakhima": (
+        "Madame Fakhima: wealthy strict woman in her 50s, maroon velvet blazer, "
+        "gold-rimmed sunglasses, short dark bob hair"
+    ),
+}
+
+
+def build_final_prompt(raw_prompt: str, scene: dict = None) -> str:
+    prompt_body = raw_prompt.strip()
+    search_text = prompt_body.lower()
+    dialogue_ar = ""
+
+    if scene and isinstance(scene, dict):
+        dialogue_ar = (
+            scene.get("dialogue_ar")
+            or scene.get("dialogue")
+            or scene.get("arabic_dialogue")
+            or scene.get("text_ar")
+            or ""
+        ).strip()
+        search_text += " " + dialogue_ar.lower()
+
+    # تثبيت وصف الشخصيات المذكورة في المشهد
+    matched_chars = []
+    if any(k in search_text for k in ("tariq", "طارق")):
+        matched_chars.append(CHARACTER_SHEET["tariq"])
+    if any(k in search_text for k in ("salma", "سلمى")):
+        matched_chars.append(CHARACTER_SHEET["salma"])
+    if any(k in search_text for k in ("fakhima", "فخيمة", "madame")):
+        matched_chars.append(CHARACTER_SHEET["fakhima"])
+
+    parts = [
+        "Generate a 9:16 vertical 3D Pixar-style animated video.",
+    ]
+    if matched_chars:
+        parts.append("Fixed character designs (keep exact appearance): " + "; ".join(matched_chars) + ".")
+
+    parts.append(prompt_body)
+
+    if dialogue_ar:
+        parts.append(
+            f'Spoken dialogue in natural Egyptian Arabic dialect ONLY (no English speech, no English voiceover): "{dialogue_ar}"'
+        )
+    else:
+        parts.append("Language rule: if anyone speaks, speak in natural Egyptian Arabic dialect only, no English speech.")
+
+    return " ".join(parts)
+
 
 def get_accounts():
     accounts = []
@@ -36,10 +93,6 @@ def is_valid_mp4(body: bytes) -> bool:
 def generate_with_account(prompt: str, account_label: str, state_json: str, output_path: str):
     with open(STORAGE_PATH, "w", encoding="utf-8") as f:
         f.write(state_json)
-
-    # إجبار Google Flow على توليد فيديو وليس صور
-    if "generate a" not in prompt.lower() or "video" not in prompt.lower():
-        prompt = f"Generate a 9:16 vertical video: {prompt}"
 
     captured_video = {"saved": False}
 
@@ -280,13 +333,15 @@ if __name__ == "__main__":
 
     if all_scenes:
         for i, scene in enumerate(all_scenes, start=1):
-            prompt_to_use = scene.get("video_prompt_en", "").strip()
-            if not prompt_to_use:
+            raw_prompt = scene.get("video_prompt_en", "").strip()
+            if not raw_prompt:
                 print(f"⚠️ Scene {i} has empty video_prompt_en, skipping...")
                 continue
 
+            prompt_to_use = build_final_prompt(raw_prompt, scene)
             clip_path = os.path.join(CLIPS_DIR, f"scene_{i}.mp4")
             print(f"\n▶️ Generating scene {i}/{len(all_scenes)} -> {clip_path}")
+            print(f"📝 Final prompt: {prompt_to_use[:220]}...")
             try:
                 generate_video(prompt_to_use, clip_path)
                 success_count += 1
@@ -311,5 +366,6 @@ if __name__ == "__main__":
             raise SystemExit("❌ No scenes were generated at all.")
         print(f"\n🎉 Done! {success_count} scene(s) ready inside '{CLIPS_DIR}/'!")
     else:
-        prompt_to_use = sys.argv[1] if len(sys.argv) > 1 else "Generate a 9:16 vertical video: 3D Pixar style cute coffee cup talking happily in a warm cafe"
+        raw_prompt = sys.argv[1] if len(sys.argv) > 1 else "3D Pixar style cute coffee cup talking happily in a warm cafe"
+        prompt_to_use = build_final_prompt(raw_prompt)
         generate_video(prompt_to_use, OUTPUT_VIDEO)

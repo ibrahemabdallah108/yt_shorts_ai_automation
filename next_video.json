@@ -1,29 +1,29 @@
 {
-  "series_title": "أسرار كيس السكويشي",
-  "moral_goal": "القيمة الحقيقية تكمن في الجوهر والقلب الصافي وليست في المظهر اللامع",
-  "viral_insight": "استناداً لتحليل رغبة المشاهد في الفضول السريع والصراع بين المتواضع والغرور، تم اختيار شخصية كيس سكويشي مهمل يمتلك سراً لامعاً، مع تصعيد الإهانة من قبل زجاجة عطر متكبرة، لضمان أعلى معدل احتفاظ بالجمهور وبناء توتر يفرض كتابة التعليقات في النهاية.",
+  "series_title": "سر الكنكة الصدية",
+  "moral_goal": "الوفاء والحب الحقيقي لا يُشترى بالمال، والجوهر الناصع قد يختبئ تحت المظهر البسيط",
+  "viral_insight": "دمج عنصر الإغراء المالي الضخم (5 ملايين جنيه) مع دفاع حاسم عن الوفاء يثير مشاعر التعاطف والجدل في التعليقات، كما أن التلميح لسر مدفون في الشخصية المظلومة يعزز نسبة التكملة للمشاهدة حتى نهاية الفيديو والاشتراك للحصول على الجزء الثاني.",
   "episode_number": 1,
   "total_episodes": 3,
   "characters": [
     {
-      "name": "فطوطة السكويشي",
-      "role": "البطل المظلوم والمختلف",
-      "visual_description_en": "3D Pixar style squishy toy bag, slightly faded pastel pink colors, cute big expressive worried human eyes, soft squishy texture, small arms and legs, standing on a messy wooden desk"
+      "name": "طارق",
+      "role": "البطل الطيب المخلص صاحب السر المخفي",
+      "visual_description_en": "Tariq, a 3D Pixar-style anthropomorphic character with a vintage scratched copper coffee-pot head (kanaka) and expressive glowing eyes, wearing a rugged workshop oil-stained apron over a dark rolled-sleeve shirt"
     },
     {
-      "name": "موكا الأوتوماتيك",
-      "role": "الصديق الوفي",
-      "visual_description_en": "3D Pixar style small mechanical toy robot, made of recycled shiny tin and plastic gears, glowing blue LED eyes, loyal and brave posture, standing right beside the squishy bag"
+      "name": "سلمى",
+      "role": "الصديقة الوفية التي تضحي ولا تبيع من تحب",
+      "visual_description_en": "Salma, a 3D Pixar-style anthropomorphic character with a smooth white ceramic coffee-cup head and warm expressive eyes, wearing a cozy green knit sweater and a casual dark skirt"
     },
     {
-      "name": "البرنس ريكو",
-      "role": "الطرف المتعالي الغني",
-      "visual_description_en": "3D Pixar style luxury glass perfume bottle, golden sparkly cap, arrogant facial expression printed on the glass, sleek crystal body reflecting dramatic studio lights, standing proudly"
+      "name": "المدام فخيمة",
+      "role": "سيدة الأعمال المغرورة التي تختبر وتغري بالمال",
+      "visual_description_en": "Madame Fakhima, a 3D Pixar-style arrogant wealthy businesswoman wearing a sharp maroon tailored blazer, luxury gold sunglasses, and expensive jewelry"
     }
   ],
-  "cliffhanger_summary": "رفض كيس السكويشي عرض زجاجة العطر وتراجع للوراء ليبدأ سحره الخفي في التوهج قبل أن ينفتح الغطاء.",
-  "youtube_title": "سر كيس السكويشي الملعون الصدمة وجعت قلبي! 🧸😱 #shorts",
-  "youtube_description": "لما الغرور يتحدى البساطة، السر الصادم يظهر! تفتكروا إيه اللي جوه الكيس؟ شارك برأيك واستنى الجزء الثاني!",
+  "cliffhanger_summary": "يقوم طارق بإخراج صندوق خشبي عتيق ومقفل بقفل ذهبي غامض يخرج منه ضوء ساخر، متعهداً بكشف السر الذي يتعدى ملايين مدام فخيمة.",
+  "youtube_title": "رميت 5 مليون جنيه عشان كنكة صدية؟! 😱 الجزء 1 #shorts",
+  "youtube_description": "سلمى اتحدت المدام فخيمة ورفضت الملايين عشان تقف جنب طارق... بس السر اللي شايله طارق هيغير كل حاجة! اكتب 'الجزء الثاني' للانتظار!",
   "hashtags": [
     "#shorts",
     "#قصص",
@@ -34,46 +34,48 @@
     "قصص مصرية",
     "انيميشن",
     "shorts",
-    "اختبار الوفاء"
+    "اختبار الوفاء",
+    "دماغ تانية",
+    "قصص مصورة"
   ],
-  "thumbnail_prompt_en": "vertical 9:16 high contrast 3D Pixar style dramatic thumbnail using exact fixed character descriptions of a faded pink squishy bag and a luxury perfume bottle, shocked expressions, glowing dramatic lighting",
-  "thumbnail_text_ar": "اتحداك تكمل!",
+  "thumbnail_prompt_en": "vertical 9:16 high contrast 3D Pixar style dramatic thumbnail, Madame Fakhima a 3D Pixar-style arrogant wealthy businesswoman wearing a sharp maroon tailored blazer luxury gold sunglasses holding a briefcase overflowing with cash, pointing arrogantly at Salma a 3D Pixar-style white ceramic coffee-cup head character standing protectively in front of Tariq a 3D Pixar-style vintage scratched copper coffee-pot head character, intense rim light dramatic shocked expressions",
+  "thumbnail_text_ar": "الملايين أم الوفاء؟",
   "scenes": [
     {
       "scene_number": 1,
       "beat": "hook",
       "duration_sec": 8,
-      "narration_ar": "قالوا عليا قديم ومليش قيمة.. بس ما يعرفوش السر!",
-      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, dramatic lighting, faded pink squishy bag with worried big eyes looking directly at the camera, messy wooden desk background, NO Arabic text"
+      "narration_ar": "المدام فخيمة: بتنسي نفسك وتصاحبي حتة كنكة صدية مبهدلة؟! رميتك في الشارع!",
+      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, dynamic low angle shot, Madame Fakhima a 3D Pixar-style arrogant wealthy businesswoman wearing a sharp maroon tailored blazer, luxury gold sunglasses, and expensive jewelry shouting arrogantly in a high-end office while slamming her fist, high contrast cinematic lighting"
     },
     {
       "scene_number": 2,
       "beat": "escalation",
-      "duration_sec": 12,
-      "narration_ar": "مكانك في الزبالة يا أبو شكل غريب!",
-      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, luxury glass perfume bottle with golden cap pointing arrogantly down at the squishy bag, small robot friend stepping in front to protect the bag with glowing blue eyes, NO Arabic text"
+      "duration_sec": 10,
+      "narration_ar": "سلمى: طارق مش مجرد كنكة يا فخيمة.. طارق أوفى صاحب وعمره ما باعني!",
+      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, medium shot, Salma a 3D Pixar-style anthropomorphic character with a smooth white ceramic coffee-cup head wearing a green sweater standing courageously in front of Tariq a 3D Pixar-style character with a vintage scratched copper coffee-pot head looking down sadly, emotional dramatic rim lighting"
     },
     {
       "scene_number": 3,
       "beat": "temptation",
       "duration_sec": 12,
-      "narration_ar": "خد مليون دهب واختفي من هنا حالاً!",
-      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, glowing gold coins dropping in front of the faded pink squishy bag, the perfume bottle laughing arrogantly with a shiny reflection, NO Arabic text"
+      "narration_ar": "المدام فخيمة: هخليكي ملكة! 5 مليون جنيه كاش.. ارميه في الزبالة حالاً!",
+      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, close up on Madame Fakhima snapping her fingers as a luxury black briefcase opens revealing stacks of glowing money bills, gold sunglasses reflecting currency light, smirking face"
     },
     {
       "scene_number": 4,
       "beat": "choice_or_twist",
       "duration_sec": 10,
-      "narration_ar": "فلوسك دي تبلها وتشرب مويتها.. كرامتي بالدنيا!",
-      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, squishy bag stepping back with determined angry eyes, the loyal robot gear friend nodding supportively, dramatic shadow effect, NO Arabic text"
+      "narration_ar": "سلمى: الفلوس تشتري قصور.. لكن عمرها ما تشتري أصلنا ووفائنا! خدي ملايينك واطلعي بره!",
+      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, dynamic shot of Salma slamming the briefcase shut with absolute anger and dignity, backdrop of warm lighting contrast against Madame Fakhima stunned reaction"
     },
     {
       "scene_number": 5,
       "beat": "cliffhanger",
-      "duration_sec": 8,
-      "narration_ar": "وفجأة الكيس بدأ ينور بغريب! اكتبوا في الكومنتات إيه اللي جوه واكتب الجزء الثاني!",
-      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, intense glowing magical light bursting from the seams of the faded pink squishy bag, characters covering their eyes in absolute shock, NO Arabic text"
+      "duration_sec": 10,
+      "narration_ar": "طارق: أثبتي أصلك يا سلمى.. جه الوقت ترفعي راسك وتعرفي السر اللي جوايا! اكتب الجزء الثاني!",
+      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, close up on Tariq a 3D Pixar-style vintage scratched copper coffee-pot head character pulls out a mysterious locked glowing antique box from his apron, magical radiant golden beams shooting out from cracks, cliffhanger camera push-in, text overlay prompt 'اكتب الجزء الثاني'"
     }
   ],
-  "generated_at": "2026-12-25T21:12:51.272415+00:00"
+  "generated_at": "2026-12-26T12:05:45.473325+00:00"
 }

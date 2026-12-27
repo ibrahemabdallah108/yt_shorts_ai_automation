@@ -13,42 +13,38 @@ GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 STATE_FILE = "brain_state.json"
 OUTPUT_FILE = "next_video.json"
 
-# القواعد الذهبية الستة الثابتة المستخلصة من الفيديوهات الناجحة
 CORE_VIRAL_RULES = [
-    "1. قاعدة الهوك الفوري (0-5 ثواني): ممنوع المقدمات. ابدأ بأزمة بصرية غريبة أو اعتراف باختبار ولاء أو مشكلة يومية مضحكة ومبالغ فيها (جمادات/أطعمة بملامح بشرية).",
-    "2. قاعدة الصراع الثلاثي: (بطل مظلوم/مختلف/مخفي) + (شخصية وفية بتقف معاه بدون مصلحة) + (مجموعة متنمرة أو طرف متعالي غني).",
-    "3. قاعدة التصعيد والإغراء المستحيل: إهانة علنية أو تنمر، يتبعها اختبار صعب أو إغراء مالي ضخم (بالملايين) مقابل التخلي عن الوفاء.",
-    "4. قاعدة القيمة/السر المخفي (Twist): إما رفض الفلوس وكشف أن البطل 'الأصلي/النادر'، أو تأجيل الكشف بصدمة (مثل كرتونة أو كيس لا يُفتح إلا بعد وقت محدد).",
-    "5. قاعدة الحوار العامي الخاطف: جمل قصيرة جدًا (4-8 كلمات)، مشاعر واضحة (سخرية، دموع، تحدي)، صالحة للفهم حتى بدون صوت بفضل تعبيرات الوش المبالغ فيها.",
-    "6. قاعدة القفلة المعلّقة (Cliffhanger + Part 2 CTA): تنتهي الحلقة عند ذروة الفضول قبل لحظة الكشف النهائي أو الانتقام مع سؤال مباشر يدفع المشاهد لكتابة 'الجزء القادم' في الكومنتات.",
+    "1. هيكل القصة والمدة (10 إلى 12 مشهد ≈ 50–60 ثانية): المشاهد 1-2 (الخطاف - Hook) أزمة/تهديد واضح من أول 3 ثواني، المشاهد 3-6 (التصعيد) ضغط واختبار ولاء واضح، المشاهد 7-9 (المفاجأة/الكشف) دليل أو قلب طاولة يغيّر مجرى القصة، المشاهد 10-12 (القفلة - Cliffhanger) نهاية مشوّقة تدفع للتعليق وانتظار الجزء القادم.",
+    "2. قاعدة الصراع الثلاثي: (بطل مظلوم/مختلف/مخفي) + (شخصية وفية بتقف معاه بدون مصلحة) + (طرف متعالي غني أو متنمر).",
+    "3. قاعدة التصعيد والإغراء المستحيل: إهانة علنية أو تهديد بخسارة شيء غالي، يتبعها اختبار صعب أو إغراء مالي ضخم (بالملايين) مقابل التخلي عن الوفاء.",
+    "4. قاعدة القيمة/السر المخفي (Twist): رفض الفلوس وكشف أن البطل 'الأصلي/النادر' مع توضيح إيه هو السر بالضبط (سند ملكية، ختم أثري، وثيقة، إلخ).",
+    "5. قاعدة الحوار العامي المصري الخاطف: كل الشخصيات (بما فيهم المدام فخيمة) تتكلم عامية مصرية طبيعية 100% وممنوع الفصحى نهائيًا. كل جملة في dialogue_ar من 4 إلى 7 كلمات بالكتير عشان الصوت يخلص كامل جوه 4-5 ثواني وما يتقطعش. ممنوع الكلام العائم.",
+    "6. ثبات الشخصيات والتنويع البصري: التزم بوصف visual_description_en الثابت لكل شخصية بالحرف في كل مشهد، ونوّع زوايا الكاميرا (Wide Shot / Close-up / Over-the-shoulder) وممنوع تكرار نفس الزاوية في مشهدين ورا بعض.",
 ]
 
-# شخصيات البداية للسلسلة الأولى فقط (بعد انتهاء أجزائها بيبتكر الـ AI شخصيات جديدة تلقائيًا)
 STARTER_CHARACTERS = [
     {
         "name": "طارق",
         "role": "البطل الطيب المخلص صاحب السر المخفي",
         "visual_description_en": (
-            "Tariq, a 3D Pixar-style anthropomorphic character with a vintage scratched copper "
-            "coffee-pot head (kanaka) and expressive glowing eyes, wearing a rugged workshop "
-            "oil-stained apron over a dark rolled-sleeve shirt"
+            "Tariq: anthropomorphic rusty copper Egyptian coffee-pot head, "
+            "wearing an oil-stained brown workshop apron, warm expressive eyes"
         ),
     },
     {
         "name": "سلمى",
         "role": "الصديقة الوفية التي تضحي ولا تبيع من تحب",
         "visual_description_en": (
-            "Salma, a 3D Pixar-style anthropomorphic character with a smooth white ceramic "
-            "coffee-cup head and warm expressive eyes, wearing a cozy green knit sweater "
-            "and a casual dark skirt"
+            "Salma: anthropomorphic cute white ceramic coffee-cup head, "
+            "wearing a dark green knitted sweater and casual skirt, expressive eyes"
         ),
     },
     {
         "name": "المدام فخيمة",
         "role": "سيدة الأعمال المغرورة التي تختبر وتغري بالمال",
         "visual_description_en": (
-            "Madame Fakhima, a 3D Pixar-style arrogant wealthy businesswoman wearing a sharp "
-            "maroon tailored blazer, luxury gold sunglasses, and expensive jewelry"
+            "Madame Fakhima: wealthy strict woman in her 50s, maroon velvet blazer, "
+            "gold-rimmed sunglasses, short dark bob hair"
         ),
     },
 ]
@@ -127,10 +123,9 @@ def save_state(state):
 
 def call_gemini(prompt):
     models = [
-        "gemini-3.5-flash-lite",
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-3.0-flash",
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite",
+        "gemini-2.0-flash",
     ]
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
@@ -210,8 +205,8 @@ def main():
 {json.dumps(CORE_VIRAL_RULES, ensure_ascii=False, indent=2)}
 
 قاعدة التحليل والتطوير الذاتي:
-- افحص عناوين المنافسين الأعلى مشاهدة وأداء قناة "دماغ تانية"، واستنتج **أسباب زيادة المشاهدات** (مثل: نوع الصراع، عنصر الفضول، الإغراء المالي، أو القفلة).
-- عدّل في (فكرة العالم/الجمادات، نوع الاختبار، وسرعة الإيقاع) لتضاعف المشاهدات في هذه الحلقة، واكتب ما استنتجته في حقل "viral_insight".
+- افحص عناوين المنافسين الأعلى مشاهدة وأداء قناة "دماغ تانية"، واستنتج **أسباب زيادة المشاهدات**.
+- اكتب ما استنتجته في حقل "viral_insight".
 
 بيانات القناة الحالية:
 {json.dumps(analytics, ensure_ascii=False)}
@@ -225,18 +220,17 @@ def main():
 سجل الحلقات السابقة (لتجنب التكرار):
 {json.dumps(state.get("history", [])[-10:], ensure_ascii=False)}
 
-الأسلوب المطلوب للمشاهد (5 مشاهد سريعة مدة Shorts حوالي 45-60 ثانية):
-- المشهد 1 (hook): صدمة أو أزمة بصرية أو اعتراف باختبار من أول ثانيتين.
-- المشهد 2 (escalation): تنمر/أزمة/تضحية من الطرف الوفي.
-- المشهد 3 (temptation): إهانة ودخول الطرف المتعالي بعرض مالي ضخم أو بديل فاخر.
-- المشهد 4 (choice_or_twist): لحظة التوتر والرفض بكرامة أو كشف جزء من السر.
-- المشهد 5 (cliffhanger): قفلة معلقة عند ذروة الفضول قبل الكشف النهائي مع دعوة للجزء القادم.
+الأسلوب المطلوب للمشاهد (10 مشاهد كاملة مدة Shorts حوالي 45-55 ثانية، كل مشهد 5 ثواني تقريبًا):
+- المشهد 1-2 (hook): صدمة أو أزمة بصرية واضحة من أول 3 ثواني.
+- المشهد 3-6 (escalation & temptation): ضغط حقيقي واختبار ولاء وإغراء مالي ضخم.
+- المشهد 7-9 (choice_or_twist): رفض الفلوس وكشف السر الحقيقي بوضوح.
+- المشهد 10 (cliffhanger): قفلة معلّقة أو سؤال مباشر يشجع المشاهد يكتب كومنت.
 
 أعد JSON بالهيكل التالي بالضبط:
 {{
   "series_title": "اسم السلسلة",
   "moral_goal": "الهدف أو الرسالة الأخلاقية للقصة",
-  "viral_insight": "السبب المستنتج من تحليل المنافسين لزيادة المشاهدات وكيف طُبّق في هذه الحلقة",
+  "viral_insight": "السبب المستنتج من تحليل المنافسين وكيف طُبّق في هذه الحلقة",
   "episode_number": 1,
   "total_episodes": 3,
   "characters": [
@@ -257,15 +251,22 @@ def main():
     {{
       "scene_number": 1,
       "beat": "hook",
-      "duration_sec": 10,
-      "narration_ar": "حوار مصري خاطف ومشوق",
-      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, dramatic lighting, exact English description of appearing characters, NO Arabic text"
+      "duration_sec": 5,
+      "dialogue_ar": "جملة بالعامية المصرية فقط 4 إلى 7 كلمات",
+      "narration_ar": "نفس الجملة للتوافق",
+      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, camera angle (Wide/Close-up/Over-the-shoulder), dramatic lighting, exact English description of appearing characters, action only, NO Arabic text"
     }}
   ]
 }}
 """
     plan = call_gemini(prompt)
     plan["generated_at"] = datetime.now(timezone.utc).isoformat()
+
+    # ضمان وجود dialogue_ar و narration_ar في كل مشهد للتوافق الكامل
+    for scene in plan.get("scenes", []):
+        dlg = (scene.get("dialogue_ar") or scene.get("narration_ar") or "").strip()
+        scene["dialogue_ar"] = dlg
+        scene["narration_ar"] = dlg
 
     if is_continuing:
         plan["characters"] = state["characters"]
@@ -292,7 +293,7 @@ def main():
         "title": plan["youtube_title"]
     })
     save_state(state)
-    print(f"✅ Generated {OUTPUT_FILE} for: {plan['youtube_title']} (Ep {plan['episode_number']}/{plan['total_episodes']})")
+    print(f"✅ Generated {OUTPUT_FILE} for: {plan['youtube_title']} (Ep {plan['episode_number']}/{plan['total_episodes']}, {len(plan.get('scenes', []))} scenes)")
 
 
 if __name__ == "__main__":

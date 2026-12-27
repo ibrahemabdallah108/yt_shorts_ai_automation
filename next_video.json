@@ -1,8 +1,8 @@
 {
   "series_title": "سر الكنكة الصدية",
   "moral_goal": "الوفاء والحب الحقيقي لا يُشترى بالمال، والجوهر الناصع قد يختبئ تحت المظهر البسيط",
-  "viral_insight": "بناءً على أداء الحلقة الأولى، استنتجنا أن التركيز على الصراع العاطفي الحاد والفضول المرتبط بصندوق سحري غامض يرفع نسبة الاحتفاظ بالمشاهد. قمنا في هذه الحلقة بتصعيد التوتر بين إغراء المدام فخيمة وتمسك طارق بوقوف سلمى بجانبه، مما يضاعف الجدل والتفاعل في التعليقات.",
-  "episode_number": 2,
+  "viral_insight": "تحويل الوهج الغامض إلى كشف أثري ملكي يثبت أن البطل ليس مجرد معدن رخيص بل قطعة تاريخية نادرة، مما يقدم ذروة عاطفية وانتصاراً مبهراً للقيم، ويدفع المشاهدين للتفاعل والمشاركة بكثافة في حلقة النهاية.",
+  "episode_number": 3,
   "total_episodes": 3,
   "characters": [
     {
@@ -21,59 +21,62 @@
       "visual_description_en": "Madame Fakhima, a 3D Pixar-style arrogant wealthy businesswoman wearing a sharp maroon tailored blazer, luxury gold sunglasses, and expensive jewelry"
     }
   ],
-  "cliffhanger_summary": "ينفتح الصندوق العتيق جزئياً ليصدر وهجاً أعمى عيون الحاضرين، وتظهر ملامح المفاجأة الكبرى على وجه المدام فخيمة بينما يبتسم طارق بثقة.",
-  "youtube_title": "فتحنا الصندوق العتيق.. السر اتكشف؟! 😱 الجزء 2 #shorts",
-  "youtube_description": "السر الحقيقي وراء الصندوق الذهبي يظهر أخيراً ويتخطى كل التوقعات! تابعوا الحدث.",
+  "cliffhanger_summary": "انتصار الوفاء وكشف السر الملكي للكنكة الصدية، واعتراف سلمى وطارق بقيمتهما الحقيقية أمام هزيمة المدام فخيمة.",
+  "youtube_title": "السر الكبير اتكشف! الذهب العتيق ينصر الحب الحقيقي 🔥 الجزء 3 #shorts",
+  "youtube_description": "النهاية غير المتوقعة لسلسلة سر الكنكة الصدية! شاهد سر الوثيقة الملكية والوهج الذهبي.. هل تمكن المال من تغييرهما؟ اشترك في قناة دماغ تانية واكتب رأيك في النهاية!",
   "hashtags": [
     "#shorts",
     "#قصص",
     "#دماغ_تانية",
-    "#اختبار_الوفاء"
+    "#سر_الكنكة_الصدية",
+    "#النهاية"
   ],
   "tags": [
     "قصص مصرية",
     "انيميشن",
     "shorts",
-    "اختبار الوفاء"
+    "دماغ تانية",
+    "سر الكنكة الصدية",
+    "النهاية"
   ],
-  "thumbnail_prompt_en": "vertical 9:16 high contrast 3D Pixar style dramatic thumbnail featuring Tariq in workshop oil-stained apron and Madame Fakhima wearing luxury gold sunglasses looking at an open glowing wooden box, shocked expressions, dramatic lighting",
-  "thumbnail_text_ar": "اتفتح الصندوق!",
+  "thumbnail_prompt_en": "vertical 9:16 high contrast 3D Pixar style dramatic thumbnail, Tariq, a 3D Pixar-style anthropomorphic character with a vintage scratched copper coffee-pot head (kanaka) and expressive glowing eyes, wearing a rugged workshop oil-stained apron over a dark rolled-sleeve shirt, glowing with pure golden light from an open ornate chest, Salma wearing a cozy green knit sweater looking thrilled, while Madame Fakhima, a 3D Pixar-style arrogant wealthy businesswoman wearing a sharp maroon tailored blazer, drops her sunglasses in pure shock",
+  "thumbnail_text_ar": "النهاية الصادمة!",
   "scenes": [
     {
       "scene_number": 1,
       "beat": "hook",
-      "duration_sec": 8,
-      "narration_ar": "الصندوق اتفتح.. والضوء عمى الكل!",
-      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, dramatic lighting, Tariq, a 3D Pixar-style anthropomorphic character with a vintage scratched copper coffee-pot head (kanaka) and expressive glowing eyes, wearing a rugged workshop oil-stained apron over a dark rolled-sleeve shirt, opening an antique wooden box with a golden lock, glowing sarcastic light emitting from inside, NO Arabic text"
+      "duration_sec": 10,
+      "narration_ar": "الوهج الذهبي غطى المكان! السر اتكشف يا طارق.. مش ممكن!",
+      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, blinding golden light rays emitting from an open vintage wooden chest in a dimly lit antique workshop. Madame Fakhima, a 3D Pixar-style arrogant wealthy businesswoman wearing a sharp maroon tailored blazer, luxury gold sunglasses, and expensive jewelry, steps back covering her eyes in absolute disbelief. Tariq, a 3D Pixar-style anthropomorphic character with a vintage scratched copper coffee-pot head (kanaka) and expressive glowing eyes, wearing a rugged workshop oil-stained apron over a dark rolled-sleeve shirt, smiles calmly."
     },
     {
       "scene_number": 2,
       "beat": "escalation",
       "duration_sec": 10,
-      "narration_ar": "سلمى وقفت جنبه.. قالت مش للبيع!",
-      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, dramatic lighting, Salma, a 3D Pixar-style anthropomorphic character with a smooth white ceramic coffee-cup head and warm expressive eyes, wearing a cozy green knit sweater and a casual dark skirt, standing fiercely beside Tariq with a determined expression, NO Arabic text"
+      "narration_ar": "دا مش نحاس مصدي.. دا الختم الملكي الأثري الضائع!",
+      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, Tariq gently pulls a glittering royal golden scroll and emblem out of the glowing chest. Salma, a 3D Pixar-style anthropomorphic character with a smooth white ceramic coffee-cup head and warm expressive eyes, wearing a cozy green knit sweater and a casual dark skirt, gasps in awe with hands over her face in pure joy."
     },
     {
       "scene_number": 3,
       "beat": "temptation",
       "duration_sec": 10,
-      "narration_ar": "فخيمة اتجننت وعرضت الضعف فوراً!",
-      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, dramatic lighting, Madame Fakhima, a 3D Pixar-style arrogant wealthy businesswoman wearing a sharp maroon tailored blazer, luxury gold sunglasses, and expensive jewelry, pointing arrogantly at the glowing box with a shocked expression, NO Arabic text"
+      "narration_ar": "فخيمة: هادفعلكم 50 مليون جنيه! طارق: أصلنا ما يتباعش بفلوسك!",
+      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, Madame Fakhima desperately holding out a signed checkbook, pleading frantically. Tariq firmly pushes the checkbook away, standing proud next to Salma who holds his arm with unwavering loyalty. Dramatic volumetric lighting."
     },
     {
       "scene_number": 4,
       "beat": "choice_or_twist",
       "duration_sec": 10,
-      "narration_ar": "السر خطير.. والكنكة تخبي العجب!",
-      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, dramatic lighting, Tariq, a 3D Pixar-style anthropomorphic character with a vintage scratched copper coffee-pot head (kanaka) and expressive glowing eyes, wearing a rugged workshop oil-stained apron over a dark rolled-sleeve shirt, holding the glowing box firmly with a confident smile, NO Arabic text"
+      "narration_ar": "اللي يصون الأصيل، يورث الكنز كله.. الوفاء كسب الحرب!",
+      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, golden magical sparkles surround Tariq and Salma as Tariq's copper head transforms into a polished royal golden antique finish. Madame Fakhima drops her gold luxury sunglasses to the floor, completely humiliated and defeated."
     },
     {
       "scene_number": 5,
       "beat": "cliffhanger",
       "duration_sec": 10,
-      "narration_ar": "ايه اللي جوه الصندوق؟ اكتبوا في الكومنتات!",
-      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, dramatic lighting, Tariq and Salma looking closely inside the deeply glowing wooden box while Madame Fakhima steps back in absolute shock, dramatic close-up, NO Arabic text"
+      "narration_ar": "تفتكروا الوفاء لسه موجود؟ اكتبوا رأيكم واشتركوا في القناة!",
+      "video_prompt_en": "vertical 9:16 3D Pixar-style animation, Tariq and Salma smiling warmly together at the camera in their shop now illuminated like a regal antique museum. Text-free visual, warm bright final scene."
     }
   ],
-  "generated_at": "2026-12-26T19:59:27.177774+00:00"
+  "generated_at": "2026-12-27T20:31:54.988485+00:00"
 }

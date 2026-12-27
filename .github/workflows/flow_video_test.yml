@@ -76,5 +76,6 @@ jobs:
             git config user.email "github-actions[bot]@users.noreply.github.com"
             git add pending_scenes.json
             git diff --cached --quiet || git commit -m "Save pending scenes"
+            git pull --rebase origin main
             git push
           fi

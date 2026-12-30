@@ -1,6 +1,8 @@
 name: Google Flow Video Automation
 
 on:
+  schedule:
+    - cron: "0 */6 * * *"
   workflow_dispatch:
     inputs:
       prompt:
@@ -31,7 +33,7 @@ jobs:
           playwright install chromium
           playwright install-deps chromium
 
-      - name: Generate video with Google Flow (5 accounts)
+      - name: Generate video with Google Flow (5 accounts + Quota Cooldown)
         env:
           FLOW_STORAGE_STATE: ${{ secrets.FLOW_STORAGE_STATE }}
           FLOW_STORAGE_STATE_2: ${{ secrets.FLOW_STORAGE_STATE_2 }}
@@ -42,7 +44,7 @@ jobs:
           xvfb-run -a python generate_flow.py "Generate a 9:16 vertical video: ${{ github.event.inputs.prompt }}"
 
       - name: Merge clips, build thumbnail & upload to YouTube
-        if: success()
+        if: success() && hashFiles('clips/*.mp4') != ''
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
@@ -52,7 +54,7 @@ jobs:
           python merge_and_upload.py
 
       - name: Upload generated video as Artifact
-        if: success()
+        if: success() && hashFiles('clips/*.mp4') != ''
         uses: actions/upload-artifact@v4
         with:
           name: flow-generated-video
@@ -68,14 +70,15 @@ jobs:
           name: debug-screenshot
           path: debug_screenshot.png
 
-      - name: Save pending scenes
+      - name: Save pending scenes & quota state
         if: always()
         run: |
-          if [ -f pending_scenes.json ]; then
+          if [ -f pending_scenes.json ] || [ -f quota_state.json ]; then
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add pending_scenes.json
-            git diff --cached --quiet || git commit -m "Save pending scenes"
+            [ -f pending_scenes.json ] && git add pending_scenes.json
+            [ -f quota_state.json ] && git add quota_state.json
+            git diff --cached --quiet || git commit -m "Update pending scenes and quota cooldown state"
             git pull --rebase origin main
             git push
           fi

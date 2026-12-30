@@ -341,12 +341,23 @@ def generate_video(prompt: str, output_path: str = OUTPUT_VIDEO):
     raise RuntimeError(f"ALL_ACCOUNTS_FAILED: {last_error}")
 
 
+def get_next_clip_index() -> int:
+    existing = []
+    if os.path.isdir(CLIPS_DIR):
+        for fname in os.listdir(CLIPS_DIR):
+            if fname.startswith("scene_") and fname.endswith(".mp4"):
+                num_part = fname[len("scene_"):-len(".mp4")]
+                if num_part.isdigit():
+                    existing.append(int(num_part))
+    return max(existing, default=0) + 1
+
+
 if __name__ == "__main__":
     if is_in_cooldown():
         sys.exit(0)
 
     os.makedirs(CLIPS_DIR, exist_ok=True)
-    scenes = []
+    scenes_to_generate = []
 
     pending_scenes = []
     if os.path.exists(PENDING_FILE):
@@ -357,23 +368,24 @@ if __name__ == "__main__":
                 pending_scenes = []
         except Exception:
             pending_scenes = []
-        if pending_scenes:
-            print(f"📌 Found {len(pending_scenes)} pending scene(s) from previous run!")
 
-    if os.path.exists("next_video.json"):
+    if pending_scenes:
+        print(f"📌 Resuming {len(pending_scenes)} pending scene(s) from {PENDING_FILE}!")
+        scenes_to_generate = pending_scenes
+    elif os.path.exists("next_video.json"):
         with open("next_video.json", "r", encoding="utf-8") as f:
             plan = json.load(f)
-        scenes = plan.get("scenes", [])
-        if scenes:
-            print(f"🎬 Loaded {len(scenes)} scenes from next_video.json: {plan.get('youtube_title', '')}")
+        scenes_to_generate = plan.get("scenes", [])
+        if scenes_to_generate:
+            print(f"🎬 Starting new episode: {len(scenes_to_generate)} scene(s) from next_video.json ({plan.get('youtube_title', '')})")
 
-    all_scenes = pending_scenes + scenes
     new_pending = []
     success_count = 0
     quota_hit = False
 
-    if all_scenes:
-        for i, scene in enumerate(all_scenes, start=1):
+    if scenes_to_generate:
+        next_idx = get_next_clip_index()
+        for i, scene in enumerate(scenes_to_generate, start=1):
             raw_prompt = scene.get("video_prompt_en", "").strip()
             if not raw_prompt:
                 print(f"⚠️ Scene {i} has empty video_prompt_en, skipping...")
@@ -384,12 +396,13 @@ if __name__ == "__main__":
                 continue
 
             prompt_to_use = build_final_prompt(raw_prompt, scene)
-            clip_path = os.path.join(CLIPS_DIR, f"scene_{i}.mp4")
-            print(f"\n▶️ Generating scene {i}/{len(all_scenes)} -> {clip_path}")
+            clip_path = os.path.join(CLIPS_DIR, f"scene_{next_idx:02d}.mp4")
+            print(f"\n▶️ Generating scene {i}/{len(scenes_to_generate)} -> {clip_path}")
             print(f"📝 Final prompt: {prompt_to_use[:220]}...")
             try:
                 generate_video(prompt_to_use, clip_path)
                 success_count += 1
+                next_idx += 1
             except RuntimeError as e:
                 print(f"⚠️ Scene {i} hit quota on all accounts: {e}")
                 new_pending.append(scene)
@@ -401,18 +414,23 @@ if __name__ == "__main__":
             json.dump(new_pending, f, ensure_ascii=False, indent=2)
         print(f"\n💾 Saved {len(new_pending)} pending scene(s) to {PENDING_FILE}.")
 
-        if success_count > 0:
-            if not quota_hit:
-                clear_cooldown()
-            for idx in range(1, len(all_scenes) + 1):
-                candidate = os.path.join(CLIPS_DIR, f"scene_{idx}.mp4")
-                if os.path.exists(candidate):
-                    shutil.copyfile(candidate, OUTPUT_VIDEO)
+        if success_count > 0 and not quota_hit:
+            clear_cooldown()
+
+        if len(new_pending) == 0:
+            print(f"\n🎉 ALL scenes completed! Episode is ready to merge and upload.")
+            for fname in sorted(os.listdir(CLIPS_DIR)):
+                if fname.endswith(".mp4"):
+                    shutil.copyfile(os.path.join(CLIPS_DIR, fname), OUTPUT_VIDEO)
                     break
-            print(f"\n🎉 Done! {success_count} scene(s) ready inside '{CLIPS_DIR}/'!")
+            if "GITHUB_OUTPUT" in os.environ:
+                with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as gh_out:
+                    gh_out.write("episode_ready=true\n")
         else:
-            print("⏳ No scenes generated in this run because quota is exhausted. Will retry automatically after cooldown.")
-            sys.exit(0)
+            print(f"\n⏳ Episode incomplete ({len(new_pending)} scene(s) remaining). Waiting for next quota reset before uploading.")
+            if "GITHUB_OUTPUT" in os.environ:
+                with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as gh_out:
+                    gh_out.write("episode_ready=false\n")
     else:
         raw_prompt = sys.argv[1] if len(sys.argv) > 1 else "3D Pixar style cute coffee cup talking happily in a warm cafe"
         prompt_to_use = build_final_prompt(raw_prompt)

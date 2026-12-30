@@ -3,12 +3,15 @@ import sys
 import json
 import time
 import shutil
+from datetime import datetime, timezone, timedelta
 from playwright.sync_api import sync_playwright
 
 STORAGE_PATH = "storage_state.json"
 OUTPUT_VIDEO = "output.mp4"
 CLIPS_DIR = "clips"
 PENDING_FILE = "pending_scenes.json"
+QUOTA_STATE_FILE = "quota_state.json"
+COOLDOWN_HOURS = 24
 
 CHARACTER_SHEET = {
     "tariq": (
@@ -26,6 +29,47 @@ CHARACTER_SHEET = {
 }
 
 
+def is_in_cooldown() -> bool:
+    if not os.path.exists(QUOTA_STATE_FILE):
+        return False
+    try:
+        with open(QUOTA_STATE_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        retry_after_str = data.get("retry_after", "")
+        if not retry_after_str:
+            return False
+        retry_after = datetime.fromisoformat(retry_after_str)
+        now = datetime.now(timezone.utc)
+        if now < retry_after:
+            remaining = retry_after - now
+            hours = int(remaining.total_seconds() // 3600)
+            minutes = int((remaining.total_seconds() % 3600) // 60)
+            print(f"⏳ Quota cooldown active. Retry in {hours}h {minutes}m (at {retry_after_str}). Skipping run cleanly.")
+            return True
+    except Exception as e:
+        print(f"⚠️ Warning reading {QUOTA_STATE_FILE}: {e}")
+    return False
+
+
+def set_cooldown(hours: int = COOLDOWN_HOURS):
+    retry_after = datetime.now(timezone.utc) + timedelta(hours=hours)
+    data = {
+        "quota_exhausted_at": datetime.now(timezone.utc).isoformat(),
+        "retry_after": retry_after.isoformat(),
+        "cooldown_hours": hours,
+    }
+    with open(QUOTA_STATE_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+    print(f"🛑 All accounts hit quota. Cooldown set until {retry_after.isoformat()} ({hours}h).")
+
+
+def clear_cooldown():
+    if os.path.exists(QUOTA_STATE_FILE):
+        with open(QUOTA_STATE_FILE, "w", encoding="utf-8") as f:
+            json.dump({"retry_after": "", "last_success_at": datetime.now(timezone.utc).isoformat()}, f, indent=2)
+        print("✅ Quota cooldown cleared.")
+
+
 def build_final_prompt(raw_prompt: str, scene: dict = None) -> str:
     prompt_body = raw_prompt.strip()
     search_text = prompt_body.lower()
@@ -34,6 +78,7 @@ def build_final_prompt(raw_prompt: str, scene: dict = None) -> str:
     if scene and isinstance(scene, dict):
         dialogue_ar = (
             scene.get("dialogue_ar")
+            or scene.get("narration_ar")
             or scene.get("dialogue")
             or scene.get("arabic_dialogue")
             or scene.get("text_ar")
@@ -41,7 +86,6 @@ def build_final_prompt(raw_prompt: str, scene: dict = None) -> str:
         ).strip()
         search_text += " " + dialogue_ar.lower()
 
-    # تثبيت وصف الشخصيات المذكورة في المشهد
     matched_chars = []
     if any(k in search_text for k in ("tariq", "طارق")):
         matched_chars.append(CHARACTER_SHEET["tariq"])
@@ -120,7 +164,6 @@ def generate_with_account(prompt: str, account_label: str, state_json: str, outp
             if "video/mp4" in ct or response.url.endswith(".mp4"):
                 try:
                     body = response.body()
-                    # التحقق إن الملف فيديو MP4 كامل وصالح لـ FFmpeg وليس مقطعًا ناقصًا
                     if is_valid_mp4(body):
                         with open(output_path, "wb") as f:
                             f.write(body)
@@ -177,7 +220,6 @@ def generate_with_account(prompt: str, account_label: str, state_json: str, outp
                     print(f"[{account_label}] Done! Video already captured.")
                     return
 
-                # 0. حد أقصى 3 محاولات فقط لزر "إعادة المحاولة"
                 if retry_btn.is_visible():
                     retry_count += 1
                     if retry_count > 3:
@@ -190,7 +232,6 @@ def generate_with_account(prompt: str, account_label: str, state_json: str, outp
                         pass
                     continue
 
-                # 1. الضغط على موافقة مرة واحدة فقط
                 if not approved and approve_btn.is_visible():
                     print(f"[{account_label}] Approval dialog detected! Clicking approve ONCE...")
                     try:
@@ -203,7 +244,6 @@ def generate_with_account(prompt: str, account_label: str, state_json: str, outp
                         videos_tab.click()
                     continue
 
-                # 2. بعد الموافقة: نقفل القائمة الجانبية ونضغط على بطاقة الفيديو الكبيرة
                 if approved:
                     try:
                         close_btn = page.locator(
@@ -298,14 +338,16 @@ def generate_video(prompt: str, output_path: str = OUTPUT_VIDEO):
             last_error = e
             continue
 
-    raise SystemExit(f"❌ All Google Flow accounts failed for {output_path}. Last error: {last_error}")
+    raise RuntimeError(f"ALL_ACCOUNTS_FAILED: {last_error}")
 
 
 if __name__ == "__main__":
+    if is_in_cooldown():
+        sys.exit(0)
+
     os.makedirs(CLIPS_DIR, exist_ok=True)
     scenes = []
 
-    # 1. تحميل المشاهد المؤجلة من المرة اللي فاتت الأول
     pending_scenes = []
     if os.path.exists(PENDING_FILE):
         try:
@@ -318,7 +360,6 @@ if __name__ == "__main__":
         if pending_scenes:
             print(f"📌 Found {len(pending_scenes)} pending scene(s) from previous run!")
 
-    # 2. تحميل مشاهد الفيديو الحالي من next_video.json
     if os.path.exists("next_video.json"):
         with open("next_video.json", "r", encoding="utf-8") as f:
             plan = json.load(f)
@@ -326,16 +367,20 @@ if __name__ == "__main__":
         if scenes:
             print(f"🎬 Loaded {len(scenes)} scenes from next_video.json: {plan.get('youtube_title', '')}")
 
-    # دمج المؤجلة + الحالية
     all_scenes = pending_scenes + scenes
     new_pending = []
     success_count = 0
+    quota_hit = False
 
     if all_scenes:
         for i, scene in enumerate(all_scenes, start=1):
             raw_prompt = scene.get("video_prompt_en", "").strip()
             if not raw_prompt:
                 print(f"⚠️ Scene {i} has empty video_prompt_en, skipping...")
+                continue
+
+            if quota_hit:
+                new_pending.append(scene)
                 continue
 
             prompt_to_use = build_final_prompt(raw_prompt, scene)
@@ -345,27 +390,36 @@ if __name__ == "__main__":
             try:
                 generate_video(prompt_to_use, clip_path)
                 success_count += 1
-            except SystemExit as e:
-                print(f"⚠️ Scene {i} failed, saving to {PENDING_FILE} for next video: {e}")
+            except RuntimeError as e:
+                print(f"⚠️ Scene {i} hit quota on all accounts: {e}")
                 new_pending.append(scene)
+                quota_hit = True
+                set_cooldown(COOLDOWN_HOURS)
                 continue
 
-        # حفظ المشاهد اللي فشلت للمرة الجاية
         with open(PENDING_FILE, "w", encoding="utf-8") as f:
             json.dump(new_pending, f, ensure_ascii=False, indent=2)
-        print(f"\n💾 Saved {len(new_pending)} failed scene(s) to {PENDING_FILE}.")
+        print(f"\n💾 Saved {len(new_pending)} pending scene(s) to {PENDING_FILE}.")
 
-        # نسخ أول مشهد ناجح لـ output.mp4 لضمان التوافق
-        for idx in range(1, len(all_scenes) + 1):
-            candidate = os.path.join(CLIPS_DIR, f"scene_{idx}.mp4")
-            if os.path.exists(candidate):
-                shutil.copyfile(candidate, OUTPUT_VIDEO)
-                break
-
-        if success_count == 0:
-            raise SystemExit("❌ No scenes were generated at all.")
-        print(f"\n🎉 Done! {success_count} scene(s) ready inside '{CLIPS_DIR}/'!")
+        if success_count > 0:
+            if not quota_hit:
+                clear_cooldown()
+            for idx in range(1, len(all_scenes) + 1):
+                candidate = os.path.join(CLIPS_DIR, f"scene_{idx}.mp4")
+                if os.path.exists(candidate):
+                    shutil.copyfile(candidate, OUTPUT_VIDEO)
+                    break
+            print(f"\n🎉 Done! {success_count} scene(s) ready inside '{CLIPS_DIR}/'!")
+        else:
+            print("⏳ No scenes generated in this run because quota is exhausted. Will retry automatically after cooldown.")
+            sys.exit(0)
     else:
         raw_prompt = sys.argv[1] if len(sys.argv) > 1 else "3D Pixar style cute coffee cup talking happily in a warm cafe"
         prompt_to_use = build_final_prompt(raw_prompt)
-        generate_video(prompt_to_use, OUTPUT_VIDEO)
+        try:
+            generate_video(prompt_to_use, OUTPUT_VIDEO)
+            clear_cooldown()
+        except RuntimeError as e:
+            print(f"⚠️ Single prompt hit quota: {e}")
+            set_cooldown(COOLDOWN_HOURS)
+            sys.exit(0)

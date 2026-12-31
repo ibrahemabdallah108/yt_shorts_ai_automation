@@ -1,1 +1,82 @@
-[]
+[
+  {
+    "scene_number": 1,
+    "beat": "hook",
+    "duration_sec": 5,
+    "dialogue_ar": "الوهج ده من جوه الصندوق يا طارق!",
+    "narration_ar": "الوهج ده من جوه الصندوق يا طارق!",
+    "video_prompt_en": "Wide shot, vertical 9:16 3D Pixar-style animation, blinding golden light rays erupting from an open vintage wooden chest in a warm antique workshop. Madame Fakhima steps back covering her eyes in shock while Tariq smiles calmly."
+  },
+  {
+    "scene_number": 2,
+    "beat": "hook",
+    "duration_sec": 5,
+    "dialogue_ar": "يا نهار أبيض! الورقة دي بتلمع!",
+    "narration_ar": "يا نهار أبيض! الورقة دي بتلمع!",
+    "video_prompt_en": "Close-up shot, vertical 9:16 3D Pixar-style animation, Tariq gently lifting a glowing golden royal scroll out of the wooden chest, sparkles floating in the warm dust of the workshop."
+  },
+  {
+    "scene_number": 3,
+    "beat": "escalation",
+    "duration_sec": 5,
+    "dialogue_ar": "إيه الختم الذهبي ده اللي فيها؟",
+    "narration_ar": "إيه الختم الذهبي ده اللي فيها؟",
+    "video_prompt_en": "Over-the-shoulder shot, vertical 9:16 3D Pixar-style animation, Salma gasps with wide expressive eyes looking at the glowing royal golden emblem inside Tariq's hands."
+  },
+  {
+    "scene_number": 4,
+    "beat": "escalation",
+    "duration_sec": 5,
+    "dialogue_ar": "دي ملكية الكنكة الأثرية الأصلية!",
+    "narration_ar": "دي ملكية الكنكة الأثرية الأصلية!",
+    "video_prompt_en": "Medium shot, vertical 9:16 3D Pixar-style animation, Madame Fakhima lowers her gold-rimmed sunglasses in sheer panic as the golden glow reflects on her face."
+  },
+  {
+    "scene_number": 5,
+    "beat": "temptation",
+    "duration_sec": 5,
+    "dialogue_ar": "خد خمسين مليون جنيه وبيعها لي!",
+    "narration_ar": "خد خمسين مليون جنيه وبيعها لي!",
+    "video_prompt_en": "Close-up shot, vertical 9:16 3D Pixar-style animation, Madame Fakhima frantically waving a signed checkbook toward Tariq inside the workshop."
+  },
+  {
+    "scene_number": 6,
+    "beat": "temptation",
+    "duration_sec": 5,
+    "dialogue_ar": "يا سلمى ده عرض ما يتفوتش!",
+    "narration_ar": "يا سلمى ده عرض ما يتفوتش!",
+    "video_prompt_en": "Over-the-shoulder shot, vertical 9:16 3D Pixar-style animation, Madame Fakhima leaning toward Salma with a desperate manipulative grin, pointing at the checkbook."
+  },
+  {
+    "scene_number": 7,
+    "beat": "choice_or_twist",
+    "duration_sec": 5,
+    "dialogue_ar": "فلوسك كلها متساويش طيبة طارق!",
+    "narration_ar": "فلوسك كلها متساويش طيبة طارق!",
+    "video_prompt_en": "Medium shot, vertical 9:16 3D Pixar-style animation, Salma firmly pushes Madame Fakhima's checkbook away and holds Tariq's arm with proud unwavering loyalty."
+  },
+  {
+    "scene_number": 8,
+    "beat": "choice_or_twist",
+    "duration_sec": 5,
+    "dialogue_ar": "أصلنا مش للبيع يا مدام فخيمة!",
+    "narration_ar": "أصلنا مش للبيع يا مدام فخيمة!",
+    "video_prompt_en": "Low-angle heroic shot, vertical 9:16 3D Pixar-style animation, golden magical sparkles swirl around Tariq as his rusty copper head transforms into a gleaming polished antique gold finish."
+  },
+  {
+    "scene_number": 9,
+    "beat": "choice_or_twist",
+    "duration_sec": 5,
+    "dialogue_ar": "مش ممكن! أنا خسرت كل حاجة!",
+    "narration_ar": "مش ممكن! أنا خسرت كل حاجة!",
+    "video_prompt_en": "Close-up shot, vertical 9:16 3D Pixar-style animation, Madame Fakhima drops her luxury gold sunglasses onto the dusty floor, looking completely defeated and shocked."
+  },
+  {
+    "scene_number": 10,
+    "beat": "cliffhanger",
+    "duration_sec": 5,
+    "dialogue_ar": "الوفاء كسب! استنوا قصتنا الجديدة!",
+    "narration_ar": "الوفاء كسب! استنوا قصتنا الجديدة!",
+    "video_prompt_en": "Wide shot, vertical 9:16 3D Pixar-style animation, Tariq and Salma smiling warmly together at the camera in their workshop now glowing like a regal antique museum, warm bright cinematic ending."
+  }
+]

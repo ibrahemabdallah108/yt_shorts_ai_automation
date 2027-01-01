@@ -1,5 +1,4 @@
 {
-  "quota_exhausted_at": "2026-12-31T05:20:25.361178+00:00",
-  "retry_after": "2027-01-01T05:20:25.361161+00:00",
-  "cooldown_hours": 24
+  "retry_after": "",
+  "last_success_at": "2027-01-01T06:08:35.364778+00:00"
 }

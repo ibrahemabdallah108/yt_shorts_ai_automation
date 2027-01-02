@@ -1,1 +1,34 @@
-[]
+[
+  {
+    "scene_number": 7,
+    "beat": "choice_or_twist",
+    "duration_sec": 5,
+    "dialogue_ar": "فلوسك كلها متساويش طيبة طارق!",
+    "narration_ar": "فلوسك كلها متساويش طيبة طارق!",
+    "video_prompt_en": "Medium shot, vertical 9:16 3D Pixar-style animation, Salma firmly pushes Madame Fakhima's checkbook away and holds Tariq's arm with proud unwavering loyalty."
+  },
+  {
+    "scene_number": 8,
+    "beat": "choice_or_twist",
+    "duration_sec": 5,
+    "dialogue_ar": "أصلنا مش للبيع يا مدام فخيمة!",
+    "narration_ar": "أصلنا مش للبيع يا مدام فخيمة!",
+    "video_prompt_en": "Low-angle heroic shot, vertical 9:16 3D Pixar-style animation, golden magical sparkles swirl around Tariq as his rusty copper head transforms into a gleaming polished antique gold finish."
+  },
+  {
+    "scene_number": 9,
+    "beat": "choice_or_twist",
+    "duration_sec": 5,
+    "dialogue_ar": "مش ممكن! أنا خسرت كل حاجة!",
+    "narration_ar": "مش ممكن! أنا خسرت كل حاجة!",
+    "video_prompt_en": "Close-up shot, vertical 9:16 3D Pixar-style animation, Madame Fakhima drops her luxury gold sunglasses onto the dusty floor, looking completely defeated and shocked."
+  },
+  {
+    "scene_number": 10,
+    "beat": "cliffhanger",
+    "duration_sec": 5,
+    "dialogue_ar": "الوفاء كسب! استنوا قصتنا الجديدة!",
+    "narration_ar": "الوفاء كسب! استنوا قصتنا الجديدة!",
+    "video_prompt_en": "Wide shot, vertical 9:16 3D Pixar-style animation, Tariq and Salma smiling warmly together at the camera in their workshop now glowing like a regal antique museum, warm bright cinematic ending."
+  }
+]
